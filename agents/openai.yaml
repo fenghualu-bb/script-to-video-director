@@ -1,0 +1,4 @@
+interface:
+  display_name: "剧本调度与提示词导演"
+  short_description: "把剧本转成调度与视频提示词，并持续吸收新资料和成片反馈改进方法"
+  default_prompt: "使用 $script-to-video-director，保留我的剧本与对白，先设计调度，再写对应视频提示词；提供学习资料时更新个人方法库。"

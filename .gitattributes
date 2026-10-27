@@ -1,0 +1,2 @@
+# Source snapshots are hash-verified; never let git rewrite their bytes.
+library/sources/** -text

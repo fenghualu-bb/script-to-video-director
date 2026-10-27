@@ -1,0 +1,12 @@
+{
+  "total_duration": 30,
+  "shots": [
+    {"id":"S01","start":0,"end":4,"phases":[2.5,1.5]},
+    {"id":"S02","start":4,"end":6,"phases":[1,0.3,0.7]},
+    {"id":"S03","start":6,"end":9,"phases":[1,0.8,0.7,0.8,0.7]},
+    {"id":"S04","start":9,"end":14,"phases":[2,1.5,1.5,1]},
+    {"id":"S05","start":14,"end":19,"phases":[1,0.3,1.2,1.5,1]},
+    {"id":"S06","start":19,"end":23,"phases":[1,0.8,1.2,1]},
+    {"id":"S07","start":23,"end":30,"phases":[0.5,3,2,1.5]}
+  ]
+}

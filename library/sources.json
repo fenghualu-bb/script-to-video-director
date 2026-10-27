@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "N001",
+      "title": "草地双人文戏六图",
+      "kind": "screenshots",
+      "date": "2026-10-26",
+      "reading_status": "read-visible-screenshot-text",
+      "files": [
+        {
+          "path": "sources/N001/01-f99a02394a53cfd52bdc497a59f2fad6.png",
+          "original_name": "f99a02394a53cfd52bdc497a59f2fad6.png",
+          "sha256": "b53add4284419132154bb79733ad2228116497f39ce65330f043d3fd40b2112a",
+          "bytes": 2184920
+        },
+        {
+          "path": "sources/N001/02-9c59821528df82828b551768fa44aef6.png",
+          "original_name": "9c59821528df82828b551768fa44aef6.png",
+          "sha256": "b915d4b0159aff7776706fb64ead5b42f93b05ed4ef0addbbb5169e985d24c8d",
+          "bytes": 2351208
+        },
+        {
+          "path": "sources/N001/03-f3bc9585121d21d6387e2e4d80481de3.png",
+          "original_name": "f3bc9585121d21d6387e2e4d80481de3.png",
+          "sha256": "7e66334f8a8da02c67ff975dc9f24da8cea15456357f214e7d60cedd87e4f995",
+          "bytes": 2251146
+        },
+        {
+          "path": "sources/N001/04-d533d8eeeed43d3c446a0b9739ac2db1.png",
+          "original_name": "d533d8eeeed43d3c446a0b9739ac2db1.png",
+          "sha256": "a3f9d2ff8100d70baa799040d4abae9258306d52177df6e5f4a864b2557c104c",
+          "bytes": 1982538
+        },
+        {
+          "path": "sources/N001/05-dff3ed27086083c5cd49473426f03666.png",
+          "original_name": "dff3ed27086083c5cd49473426f03666.png",
+          "sha256": "1891d46dcb79390dd5a310b5efb2b3941219ae94765ec1e57122a6f8828d657a",
+          "bytes": 2177260
+        },
+        {
+          "path": "sources/N001/06-6728716eaef5165748e60fdb1475ea17.png",
+          "original_name": "6728716eaef5165748e60fdb1475ea17.png",
+          "sha256": "6ed7ecfa413a6cbb29dcc6713fa40c0c836ed383b57dab74ad8021c9273c9bf3",
+          "bytes": 2630673
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "N002",
+      "title": "牛来遇蛇七图",
+      "kind": "screenshots",
+      "date": "2026-10-26",
+      "reading_status": "read-visible-screenshot-text",
+      "files": [
+        {
+          "path": "sources/N002/01-bbeb84a2d2c54bb9448980c69caf349d.png",
+          "original_name": "bbeb84a2d2c54bb9448980c69caf349d.png",
+          "sha256": "2bcab934a617d4c4ea382baf0c30bc2dd262a64c1d16642ff4b2e934ac657908",
+          "bytes": 1744425
+        },
+        {
+          "path": "sources/N002/02-e9816e905a3f353b2e433c6c14921d29.png",
+          "original_name": "e9816e905a3f353b2e433c6c14921d29.png",
+          "sha256": "1b2d5620e13a5d8615663766202da545549e79422e837d2810c9be3e78a6cf53",
+          "bytes": 1995342
+        },
+        {
+          "path": "sources/N002/03-0885def738d0868c6ca359d6f4fd0819.png",
+          "original_name": "0885def738d0868c6ca359d6f4fd0819.png",
+          "sha256": "661d8ba84b73f0ce4034df7239a989d8aa674bd63a9208577bfba35adc83f61f",
+          "bytes": 1831694
+        },
+        {
+          "path": "sources/N002/04-eca3e70ce64c23bb603ea03b74f74d63.png",
+          "original_name": "eca3e70ce64c23bb603ea03b74f74d63.png",
+          "sha256": "a974b839ef4b6432c8258cf0675a626222eeb0a39fc0210125ce165275509216",
+          "bytes": 1902217
+        },
+        {
+          "path": "sources/N002/05-1d2799e78096f16304ad06c88c3ce96a.png",
+          "original_name": "1d2799e78096f16304ad06c88c3ce96a.png",
+          "sha256": "7942a26016ca4dbef36e436a4d6953acaaf43e5a9ebacb2bd0a627a40eca0c2b",
+          "bytes": 1897488
+        },
+        {
+          "path": "sources/N002/06-a0b4dd22c7b699d7521570c893f7efef.png",
+          "original_name": "a0b4dd22c7b699d7521570c893f7efef.png",
+          "sha256": "10c8caf6d495efe4d23615c20e703582a1ee610ed375385b7a0a25e5cd7996aa",
+          "bytes": 1982049
+        },
+        {
+          "path": "sources/N002/07-35a3caa8ebcb72a32eccb9de05677213.png",
+          "original_name": "35a3caa8ebcb72a32eccb9de05677213.png",
+          "sha256": "408e9b2f5ebf6e657819951935eaf745bee9eebd94c9fba0e4ef6064eaa735c4",
+          "bytes": 1873625
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D01",
+      "title": "历史提示词文档D01",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D01/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "14158ffc6317b88341c2eb6f573a1cbfaadf4fa897b070ff9e40486eed68f4e8",
+          "bytes": 68594
+        },
+        {
+          "path": "sources/D01/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "0f608225a2ee71efd6c2474edea02789504b33dcf7b50cb437a9d84501198a09",
+          "bytes": 46447
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D02",
+      "title": "历史提示词文档D02",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D02/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "6ebb1e30a4c2954982ad0a9c287ff25038c0851506b8d9244984c7a0dc4fb8c4",
+          "bytes": 13951
+        },
+        {
+          "path": "sources/D02/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "cdc14ce5ecd60832d00535613c7d2b098fb0016cf2f2cb73641f93567f0a4c91",
+          "bytes": 5712
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D03",
+      "title": "历史提示词文档D03",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D03/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "eb09ba2e77646345cb81a495ab7aba8b64d39acd313496f510b86130fd8c544b",
+          "bytes": 32365
+        },
+        {
+          "path": "sources/D03/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "5f3f944befe1d05e186b3cc1e63a88b7b23b775370abd340c4f3a0eda84f8356",
+          "bytes": 38293
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D04",
+      "title": "历史提示词文档D04",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D04/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "98504e048899ccc172a3a1edeb4ce1ddd12bd95dc74d8e2542847e48a75cfc67",
+          "bytes": 18053
+        },
+        {
+          "path": "sources/D04/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "8e2368c593b768eded413310d19c6e1b06eafc1cea7d37ca3aa09b05ef8efe29",
+          "bytes": 13558
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D05",
+      "title": "历史提示词文档D05",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D05/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "9fee7b818ace4ac1aa6c9e85de3e92c065e5933c7012b2ffff5b349e2542be9b",
+          "bytes": 30169
+        },
+        {
+          "path": "sources/D05/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "1c76cf9a5df86476cd5edb43a2e669cc72459b2ebc8cd17424098edd6970f3a0",
+          "bytes": 36065
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D06",
+      "title": "历史提示词文档D06",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D06/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "9d11644febc2534b93ce52c3b5befd4d10bfc9b2a7a6f8e84ba91619df035ee7",
+          "bytes": 24810
+        },
+        {
+          "path": "sources/D06/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "a373aad38928827af2a9a12cae024933fe043841b149b54ad9435aed86de92a7",
+          "bytes": 25807
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D07",
+      "title": "历史提示词文档D07",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D07/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "23378aadbcf30d747aa6439905a3dd09d461bf7e920202e273e1f5d07f0f5f84",
+          "bytes": 27148
+        },
+        {
+          "path": "sources/D07/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "6db60331ae512b1ac27d77c1ca8e9b020fc220083d06a2ffe551597c820b2617",
+          "bytes": 34288
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D08",
+      "title": "历史提示词文档D08",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D08/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "63db933074bf12650b3152551fe6b20136b41247ae17fd3ceafe871c06b04584",
+          "bytes": 25148
+        },
+        {
+          "path": "sources/D08/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "26ff53c39b8c0331636fdceb65fac6ffd74caa83fa1396d4780f01b166a8a97c",
+          "bytes": 27685
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D09",
+      "title": "历史提示词文档D09",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D09/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "55b77383c0d41e171f85a7f5eb437f9bdc1ee720ac3303a2e884b762f7da1736",
+          "bytes": 14730
+        },
+        {
+          "path": "sources/D09/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "32d0360812b78632c163d001452229e7c3bf2b79b8224652c3d6b3932570a559",
+          "bytes": 5921
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D10",
+      "title": "历史提示词文档D10",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D10/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "dc722dc28c45df0fdb6543c5431aa5f61dfea3762d3a3a1b521fae0af4386533",
+          "bytes": 14276
+        },
+        {
+          "path": "sources/D10/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "23a95756fecd8030762358500810ef7bbae0a40a46b75cbe7951d6ae848bdb06",
+          "bytes": 6201
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D11",
+      "title": "历史提示词文档D11",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D11/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "8e219cafc17c706247985663b1963e8c9147c21bd7ac31a9ce80a0ca14c31a67",
+          "bytes": 16753
+        },
+        {
+          "path": "sources/D11/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "00d2e6f721abd048c28fee38fd588062208585a444758478ad10a5a3f117147e",
+          "bytes": 11012
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "D12",
+      "title": "历史提示词文档D12",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/D12/01-source.docx",
+          "original_name": "source.docx",
+          "sha256": "62d4aef00bf3bc3b71f7a0e8009066508da0a3ae9066f77ae9e94eeecfe89f81",
+          "bytes": 19374
+        },
+        {
+          "path": "sources/D12/02-extracted.md",
+          "original_name": "extracted.md",
+          "sha256": "511c59272f46be0f7429da29c0bbef92582ee4584c667c70cbaf1a0d8e743db2",
+          "bytes": 15772
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "H001",
+      "title": "此前学习笔记快照",
+      "kind": "historical-synthesis",
+      "date": "2026-10-26",
+      "reading_status": "reviewed-synthesis-selectively",
+      "files": [
+        {
+          "path": "sources/H001/01-AI-video-method-library.md",
+          "original_name": "AI-video-method-library.md",
+          "sha256": "bb19b395adc97ebf155de9689732626e085637ad504f806da5f07a5ab59d4f38",
+          "bytes": 8691
+        },
+        {
+          "path": "sources/H001/02-AI-video-camera-movement.md",
+          "original_name": "AI-video-camera-movement.md",
+          "sha256": "c64b88193e0cc11b27ecb1a5b26e38df76e9ee938986bb9c0a52de8b7bc1238d",
+          "bytes": 7045
+        },
+        {
+          "path": "sources/H001/03-AI-video-reference-remake.md",
+          "original_name": "AI-video-reference-remake.md",
+          "sha256": "458cd1be6a7857efe6da9f7d185eba2d30564eb6dd563e9847658fd33ef407d2",
+          "bytes": 7911
+        },
+        {
+          "path": "sources/H001/04-ACTION.md",
+          "original_name": "ACTION.md",
+          "sha256": "23713ae497105c3aa9bcb7a0e3661071dd964e92bf01b6f690921166da933fea",
+          "bytes": 22145
+        },
+        {
+          "path": "sources/H001/05-TENSION.md",
+          "original_name": "TENSION.md",
+          "sha256": "566a5d8c992c9f53865be7b15a1f7b98bafb2a777ac752bd23d21b5de8dc6477",
+          "bytes": 22933
+        },
+        {
+          "path": "sources/H001/06-EMOTION.md",
+          "original_name": "EMOTION.md",
+          "sha256": "d968fbd20cd7f837f8f1e906064c028aca18cab5cad2514a1df00945d0dbe90b",
+          "bytes": 21275
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "H002",
+      "title": "旧运镜两图与Flova读取记录",
+      "kind": "historical-evidence",
+      "date": "2026-10-17",
+      "reading_status": "archived-historical-not-reread",
+      "files": [
+        {
+          "path": "sources/H002/01-source-01.png",
+          "original_name": "source-01.png",
+          "sha256": "216841bcf166f76b4b3a9b88921cf69f19d1fdb43be76fd741255687f8bee93d",
+          "bytes": 502680
+        },
+        {
+          "path": "sources/H002/02-source-02.png",
+          "original_name": "source-02.png",
+          "sha256": "a11c670bc5798d25a101bc0d122b28c4570a3c5e36bddfeccd6cebff7ce4fa2e",
+          "bytes": 486899
+        },
+        {
+          "path": "sources/H002/03-READING-RECORD.md",
+          "original_name": "READING-RECORD.md",
+          "sha256": "e6fa9734ba24f6aeaa86abc73a4819db3eece5556ad4bf35aa419650da81346e",
+          "bytes": 1271
+        }
+      ],
+      "coverage_ref": "reading-log.md"
+    }
+  ]
+}
