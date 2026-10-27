@@ -155,6 +155,17 @@ class HelperTests(unittest.TestCase):
         s01 = result['shots'][0]
         self.assertAlmostEqual(s01['dialogue_estimate'], round(2 / 4.5, 2), places=2)
 
+    def test_asset_table_and_prompt_labels_must_match(self):
+        text = '\n'.join([
+            '## 素材表', '| 标签 | 素材 |', '| --- | --- |', '| @Image 1 | 定妆照 |', '| @Image 2 | 空景 |', '',
+            '## 提示词', '### S01｜0–4秒｜Seedance 2.5', '```text',
+            '4秒，@Image 1 的女主站在 @Image 3 的门口。', '```',
+        ])
+        code, result = self.run_delivery(text)
+        self.assertEqual(code, 1)
+        found = {(x['code'], x['label']) for x in result['issues']}
+        self.assertEqual(found, {('asset_unused', '@Image 2'), ('asset_unlisted', '@Image 3')})
+
 
 if __name__ == '__main__':
     unittest.main()

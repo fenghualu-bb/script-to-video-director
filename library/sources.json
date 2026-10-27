@@ -436,6 +436,126 @@
         }
       ],
       "coverage_ref": "reading-log.md"
+    },
+    {
+      "id": "H003",
+      "title": "seedance-2-5-video-director 参考资料（MIT，liyue-aigc）",
+      "kind": "local-skill-reference",
+      "date": "2026-10-26",
+      "reading_status": "read-full",
+      "files": [
+        {
+          "path": "sources/H003/01-multimodal-patterns.md",
+          "original_name": "multimodal-patterns.md",
+          "sha256": "3c2056201b4c6948b1f8006b0db23c298376bf8a8511dbe228a3da4a3022c8f9",
+          "bytes": 9358
+        },
+        {
+          "path": "sources/H003/02-realistic-direction-patterns.md",
+          "original_name": "realistic-direction-patterns.md",
+          "sha256": "1eaf09cb1781bab994151cd49750f76d3d54ef8d8a0720dcd6079ef708237165",
+          "bytes": 9323
+        },
+        {
+          "path": "sources/H003/03-official-examples.md",
+          "original_name": "official-examples.md",
+          "sha256": "53242d4331256efad0a636dd4f25c7cba7358e9b6cfcf382ec70d3bcf2b54466",
+          "bytes": 9792
+        },
+        {
+          "path": "sources/H003/04-capabilities-and-limits.md",
+          "original_name": "capabilities-and-limits.md",
+          "sha256": "d81667965eec1ba7cb2fcfbba3b86abb5b98572cb1e28afca58e8369ef2e2bee",
+          "bytes": 4707
+        },
+        {
+          "path": "sources/H003/05-LICENSE",
+          "original_name": "LICENSE",
+          "sha256": "b518b346c900e37c34d838d739e8a44b79199709a802070c15fa0f18c6fd3587",
+          "bytes": 1068
+        },
+        {
+          "path": "sources/H003/06-NOTICE.md",
+          "original_name": "NOTICE.md",
+          "sha256": "4440255918e15f9c7ab8b4769568fe02cf033a854ac9d2e6b54442b3caa2acd0",
+          "bytes": 718
+        }
+      ]
+    },
+    {
+      "id": "W001",
+      "title": "W001 阅读笔记：Google Cloud《Ultimate prompting guide for Veo 3.1》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-26",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W001/01-W001-veo31-guide-notes.md",
+          "original_name": "W001-veo31-guide-notes.md",
+          "sha256": "c7ad32b61a24163b685d197f17fb7dd607231f16dc9c2eae2d4cd58f5f8425a1",
+          "bytes": 2272
+        }
+      ]
+    },
+    {
+      "id": "W002",
+      "title": "W002 阅读笔记：Kling《VIDEO 3.0 Omni Model User Guide》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-26",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W002/01-W002-kling30-omni-guide-notes.md",
+          "original_name": "W002-kling30-omni-guide-notes.md",
+          "sha256": "2d7795f05d1e632c69e2b42592c12f6dba7c6241f08785724e44369d98d97b82",
+          "bytes": 1887
+        }
+      ]
+    },
+    {
+      "id": "W003",
+      "title": "W003 阅读笔记：Vidu API《Reference to Video》（viduq4-preview）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-26",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W003/01-W003-vidu-q4-ref2video-api-notes.md",
+          "original_name": "W003-vidu-q4-ref2video-api-notes.md",
+          "sha256": "e3d080c5afb910eafb8f8fb6354061d51f97686d4b1f28bf4d71f9dc54675998",
+          "bytes": 1401
+        }
+      ]
+    },
+    {
+      "id": "W004",
+      "title": "W004 阅读笔记：小镜故事板《AI视频多人镜头人物总是站错？人物位置一致性怎么控制》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-26",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W004/01-W004-xjstoryboard-positioning-notes.md",
+          "original_name": "W004-xjstoryboard-positioning-notes.md",
+          "sha256": "1c8c7dc566ff489aba3e58564c4bca442527cda36fb8da1df2e7bf4db4888ed6",
+          "bytes": 1784
+        }
+      ]
+    },
+    {
+      "id": "W005",
+      "title": "W005 阅读笔记：PromptHub《AI 视频怎么保持场景一致？避免背景每个镜头都变化》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-26",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W005/01-W005-prompthub-scene-consistency-notes.md",
+          "original_name": "W005-prompthub-scene-consistency-notes.md",
+          "sha256": "cf04362b88a65cb990a1d674e9b87dbdc3f7402c99577086d1664603e1e38d80",
+          "bytes": 1451
+        }
+      ]
     }
   ]
 }

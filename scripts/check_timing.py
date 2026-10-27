@@ -110,6 +110,27 @@ SPEECH = re.compile(r'(?:说|问|答|喊|叫|念|道|低语|回答)[^“”\n]{0
                     r'|(?:says?|asks?|shouts?|whispers?)[^"\n]{0,20}?[:,]\s*"([^"]+)"', re.I)
 
 
+ASSET_SECTION = re.compile(r'^##\s*素材表\s*$(.*?)(?=^##\s)', re.M | re.S)
+ASSET_ROW = re.compile(r'^\|\s*(@[^|<>]+?)\s*\|', re.M)
+NUMBERED_LABEL = re.compile(r'@(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@\d+(?!\d)', re.I)
+
+
+def check_assets(text):
+    """Labels in prompt blocks must be listed in 素材表, and listed labels must be used."""
+    section = ASSET_SECTION.search(text + '\n## end\n')
+    listed = [label.strip() for label in ASSET_ROW.findall(section.group(1))] if section else []
+    prompts = '\n'.join(CODE_BLOCK.findall(text))
+    issues = []
+    for label in listed:
+        if label not in prompts:
+            issues.append({'shot': 'ASSETS', 'code': 'asset_unused', 'label': label})
+    normalized = {re.sub(r'\s+', '', label).lower() for label in listed}
+    for label in sorted(set(NUMBERED_LABEL.findall(prompts))):
+        if re.sub(r'\s+', '', label).lower() not in normalized:
+            issues.append({'shot': 'ASSETS', 'code': 'asset_unlisted', 'label': label})
+    return issues
+
+
 def parse_delivery(text):
     """Turn a delivery document into a timing plan plus structural issues."""
     shots, issues, seen = [], [], set()
@@ -144,6 +165,7 @@ def parse_delivery(text):
         shots.append(shot)
     if not shots:
         raise ValueError('No shot headings like "### S01｜0–4秒｜…" found')
+    issues += check_assets(text)
     windows = {s['id']: (s['start'], s['end']) for s in shots}
     for row in TABLE_ROW.finditer(text):
         identity, a, b = row.group(1), float(row.group(2)), float(row.group(3))
