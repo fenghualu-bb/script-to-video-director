@@ -257,6 +257,48 @@ class HelperTests(unittest.TestCase):
             every = json.loads(self.invoke('learning_store.py', 'feedback', '--all', '--library', library).stdout)
             self.assertEqual(len(every['pending']) + len(every['merged']), 2)
 
+    def test_gold_structure_beats_and_budget_warnings(self):
+        text = '\n'.join([
+            '### S01｜0–6秒｜Seedance 2.5', '```text', '【人物与基础设定】', '面部特征：严格依据上传图片。',
+            '【分镜脚本与时间线】', '▶ 0-3秒 · 开门', '叙事描述：她抬眼。', '对白/音效：画外他说：“Hey.”',
+            '▶ 3-6秒 · 终结的宣告', '叙事描述：她开口。', '她低声说：“We are done.”',
+            '@Image 1 @Image 2 @Image 3 @Image 4 @Image 5 多年后。', '不加字幕、闪回。', '```'])
+        code, result = self.run_delivery(text)
+        self.assertEqual(code, 1)
+        self.assertEqual(result['shots'][0]['duration'], 6)
+        self.assertGreater(result['shots'][0]['dialogue_estimate'], 0)
+        codes = {x['code'] for x in result['warnings']}
+        self.assertIn('refs_over_budget', codes)
+        self.assertIn('time_jump_in_generation', codes)
+        jumps = [x['text'] for x in result['warnings'] if x['code'] == 'time_jump_in_generation']
+        self.assertEqual(jumps, ['多年后'])
+        self.assertNotIn('unallocated', {x['code'] for x in result['issues']})
+
+    def test_negated_time_jump_is_not_flagged(self):
+        text = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静', '她站着。不加“多年以后”字幕、闪回或回忆中的画面。', '```'])
+        code, result = self.run_delivery(text)
+        self.assertEqual(code, 0, result)
+        self.assertNotIn('time_jump_in_generation', {x['code'] for x in result['warnings']})
+
+    def test_review_frames_builds_sheet_and_review(self):
+        import shutil
+        if not (shutil.which('ffmpeg') and shutil.which('ffprobe')):
+            self.skipTest('ffmpeg not installed')
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / 'clip.mp4'
+            made = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
+                                   'testsrc=duration=4:size=320x180:rate=24', '-pix_fmt', 'yuv420p', str(video)])
+            self.assertEqual(made.returncode, 0)
+            out = Path(tmp) / 'review'
+            result = self.invoke('review_frames.py', video, '--beats', '0-2,2-4', '--out', out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            summary = json.loads(result.stdout)
+            # 0,1,2,3 every second, plus beat 1 at 0.1/1.0/1.9 and beat 2 at 2.1/3.0/3.9 (1.0 and 3.0 shared).
+            self.assertEqual(summary['frames'], 8)
+            self.assertTrue((out / 'sheet-1.jpg').exists())
+            review = (out / 'review.md').read_text(encoding='utf-8')
+            self.assertIn('拍2 2–4秒', review)
+
 
 if __name__ == '__main__':
     unittest.main()

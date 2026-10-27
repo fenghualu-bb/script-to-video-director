@@ -667,6 +667,90 @@
           "bytes": 1442
         }
       ]
+    },
+    {
+      "id": "D13",
+      "title": "【老兵】一镜到底测试-3（两段各15秒一镜到底）",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-27",
+      "reading_status": "read-full-2026-10-27",
+      "files": [
+        {
+          "path": "sources/D13/01-【老兵】一镜到底测试-3.docx",
+          "original_name": "【老兵】一镜到底测试-3.docx",
+          "sha256": "612094afa9340780ded9aabc7e170e9176f11f988277c4e5201771f6bfe8eed9",
+          "bytes": 25859
+        },
+        {
+          "path": "sources/D13/02-老兵-extracted.md",
+          "original_name": "老兵-extracted.md",
+          "sha256": "e0d04f3037bb2364ba62b289a4dd0c1dad63a361cf0da47972446726007a91bc",
+          "bytes": 24017
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "title": "【争吵】（30秒美式英语夫妻争吵，同轴正反打）",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-27",
+      "reading_status": "read-full-2026-10-27",
+      "files": [
+        {
+          "path": "sources/D14/01-【争吵】.docx",
+          "original_name": "【争吵】.docx",
+          "sha256": "e1f06a6cba7e32c0ec1a7a6b3bd720548a7b706b4a7f4f5a252514e4767c7c10",
+          "bytes": 14935
+        },
+        {
+          "path": "sources/D14/02-争吵-extracted.md",
+          "original_name": "争吵-extracted.md",
+          "sha256": "a412ace7e12ad4e41f316abf9d11bd79d812529ce893b205591fefbb0e13ab28",
+          "bytes": 5557
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "title": "赛车（15秒一镜到底完整版，与D10超车同族）",
+      "kind": "docx-and-extraction",
+      "date": "2026-10-27",
+      "reading_status": "read-full-2026-10-27",
+      "files": [
+        {
+          "path": "sources/D15/01-赛车.docx",
+          "original_name": "赛车.docx",
+          "sha256": "3cc4d2e1ab388e62bce3157a8a1664e2449afbd2306d07f98585f351fd04bd1a",
+          "bytes": 18027
+        },
+        {
+          "path": "sources/D15/02-赛车-extracted.md",
+          "original_name": "赛车-extracted.md",
+          "sha256": "6f52db958722ba680d47e439826002845cb65441c5925780ad90a8898a9a1ab3",
+          "bytes": 10560
+        }
+      ]
+    },
+    {
+      "id": "N004",
+      "title": "枪口一镜到底15秒提示词截图（两张，作者未知）",
+      "kind": "screenshots",
+      "date": "2026-10-27",
+      "reading_status": "read-visible-screenshot-text",
+      "files": [
+        {
+          "path": "sources/N004/01-4.jpg",
+          "original_name": "4.jpg",
+          "sha256": "541dc3b7b0e18c2a8c36fb5db18ab4bc18db5422ec49ef21b4ad9785cd8bedf1",
+          "bytes": 421924
+        },
+        {
+          "path": "sources/N004/02-5.jpg",
+          "original_name": "5.jpg",
+          "sha256": "a580f84526061b0ef3f782f4f67943efa38927abdbab2a21068bdefb42a082ab",
+          "bytes": 487167
+        }
+      ]
     }
   ]
 }

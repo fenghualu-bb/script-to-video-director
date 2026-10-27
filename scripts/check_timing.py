@@ -103,7 +103,21 @@ HEADING = re.compile(r'^#{2,4}\s*(S[\w-]*)\s*[｜|]\s*([\d.]+)' + DASH + r'([\d.
 NEXT_HEADING = re.compile(r'^#{1,4}\s', re.M)
 CODE_BLOCK = re.compile(r'```[^\n]*\n(.*?)```', re.S)
 LEAD = re.compile(r'\s*([\d.]+)\s*秒')
-STEP = re.compile(r'^\s*([\d.]+)' + DASH + r'([\d.]+)\s*秒\s*[：:](.*)$', re.M)
+# A beat marker: inline "0—3秒：…" or a gold-structure header "▶ 0-3秒 · 标题" / "【0—1秒｜标题】";
+# the beat's text runs until the next marker.
+BEAT = re.compile(r'^[ \t]*(?:▶\s*|【\s*)?([\d.]+)' + DASH + r'([\d.]+)\s*秒[ \t]*(?:[：:·｜|】]|$)', re.M)
+REF_LABEL = re.compile(r'@\s*(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@[A-Za-z][A-Za-z0-9_\-]*|@[㐀-鿿][㐀-鿿A-Za-z0-9_]*', re.I)
+TIME_JUMP = re.compile(r'闪回|回忆中|多年后|数年后|几年后|一年后|几天后|次日|第二天|时间跳跃|时间省略|切回现在|与此同时')
+REF_BUDGET = 4
+NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
+CLAUSE_SPLIT = re.compile(r'[。；;！!？?\n]')
+
+
+def beat_spans(body):
+    """(start, end, text) for each beat marker in reading order."""
+    marks = list(BEAT.finditer(body))
+    return [(float(m.group(1)), float(m.group(2)), body[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(body)])
+            for i, m in enumerate(marks)]
 TABLE_ROW = re.compile(r'^\|\s*(S[\w-]*)\s*\|\s*([\d.]+)' + DASH + r'([\d.]+)\s*秒', re.M)
 # Quoted speech after a speaking verb; quoted sound effects such as “咔” are not dialogue.
 SPEECH = re.compile(r'(?:说|问|答|喊|叫|念|道|低语|回答)[^“”\n]{0,12}?[：:]\s*“([^”]+)”'
@@ -206,14 +220,23 @@ def parse_delivery(text):
             if lead and abs(float(lead.group(1)) - (end - start)) > EPS:
                 issues.append({'shot': identity, 'code': 'lead_duration',
                                'heading': round(end - start, 2), 'body': float(lead.group(1))})
-            steps = list(STEP.finditer(body))
-            if steps:
-                shot['events'] = [{'start': float(s.group(1)), 'end': float(s.group(2))} for s in steps]
+            spans = beat_spans(body)
+            if spans:
+                shot['events'] = [{'start': a, 'end': b} for a, b, _ in spans]
             dialogue = []
-            for s in steps:
-                for line in speech_lines(s.group(3)):
-                    dialogue.append({**line, 'start': float(s.group(1)), 'end': float(s.group(2))})
-            dialogue += speech_lines(STEP.sub('', body))
+            for a, b, part in spans:
+                for line in speech_lines(part):
+                    dialogue.append({**line, 'start': a, 'end': b})
+            first = BEAT.search(body)
+            dialogue += speech_lines(body[:first.start()] if first else body)
+            refs = {re.sub(r'\s+', '', r).lower() for r in REF_LABEL.findall(body)}
+            if len(refs) > REF_BUDGET:
+                warnings.append({'shot': identity, 'code': 'refs_over_budget', 'count': len(refs), 'budget': REF_BUDGET})
+            # "不加闪回" is a constraint, not a jump: skip matches negated earlier in the same clause.
+            jump = next((j for j in TIME_JUMP.finditer(body)
+                         if not NEGATION.search(CLAUSE_SPLIT.split(body[:j.start()])[-1])), None)
+            if jump:
+                warnings.append({'shot': identity, 'code': 'time_jump_in_generation', 'text': jump.group()})
             if dialogue:
                 shot['dialogue'] = dialogue
             texts = [line['text'] for line in dialogue]
