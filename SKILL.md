@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # 剧本调度与提示词导演
@@ -32,7 +32,7 @@ metadata:
 ## 制作约定
 
 1. **一次生成一个场面（默认）**。换地点、时间跳跃、闪回、第二个事件、新的主要角色开始表演、超过模型单次时长——默认拆成新的一次生成，剪辑里直接切接；保留在一次生成里时用硬切，每部分单独一拍、给足时长。**层叠道具的连续操作（卸鞍、掀垫、露伤这类）必须单独一拍、给足时长**，这是《赤兔之死》第八段唯一出错的地方。每次生成都重述人物、服装状态、场景和站位。
-2. **描述深度花在元素上**。每一拍写起点状态、触发、按时间顺序的反应链（眼 → 眉 → 唇 → 喉 → 呼吸 → 肩 → 手）、落点；写主光的世界方向；写摄影机这一拍在做什么；声音写成事件。**每个提示词 2000 字符以内**（含标点、换行；[默认设置](defaults.md)），六成以上的字给时间线，按[金标准结构](references/gold-structure.md)第四节分配与压缩；先减元素，再删修辞和重复。
+2. **描述深度花在元素上**。每一拍写起点状态、触发、按时间顺序的反应链（眼 → 眉 → 唇 → 喉 → 呼吸 → 肩 → 手）、落点；写主光的世界方向；写摄影机这一拍在做什么；声音写成事件。每个提示词不超过[默认设置](defaults.md)里的上限（即梦全能参考模式实测 15000 字符，超限无法提交）；时间线占篇幅的大头。需要短稿时按[金标准结构](references/gold-structure.md)第四节的紧凑写法：先减元素，再删修辞和重复。
 3. **区分原文事实、导演选择和待核实条件**。导演选择直接写进方案，集中列在交付末尾的“暂定”。参考资料里某部作品的具体做法（固定焦段、只用实景光等）是可选方案，按当前作品取舍。
 4. **调度与提示词共用镜号、时间边界和起终状态**。每句台词在一次生成的正文里只出现一次；前置动作留出时间，不靠“同时”省掉。
 5. **目标模型**：本次指定的优先，其次用[默认设置](defaults.md)；都没有就写模型无关底稿并在小标题标明。目标为 Seedance 2.5 且有 `seedance-2-5-video-director` 时用它的引用写法。
