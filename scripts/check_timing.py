@@ -1,11 +1,20 @@
-"""Check declared timing arithmetic, not acting quality or model execution."""
+"""Check declared timing arithmetic and estimated dialogue length, not acting quality or model execution."""
 import argparse
 import json
 import math
 from pathlib import Path
+import re
 import sys
 
 EPS = 1e-6
+# Text-based speaking-rate estimates; real recordings should replace them.
+DEFAULT_RATES = {'cjk_chars_per_second': 4.5, 'words_per_second': 2.5, 'pause_seconds': 0.25}
+DEFAULT_MARGIN = 0.5
+TIGHT_RATIO = 0.85
+CJK = re.compile(r'[㐀-䶿一-鿿぀-ヿ가-힯]')
+WORD = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
+# Internal breaks only; the final punctuation of a line is not a pause.
+BREAK = re.compile(r'[，,。.！!？?；;：:…—]+(?=.*[\w㐀-鿿])')
 
 
 def number(value):
@@ -14,8 +23,18 @@ def number(value):
     return float(value)
 
 
+def speech_seconds(text, rates):
+    cjk = len(CJK.findall(text))
+    words = len(WORD.findall(CJK.sub(' ', text)))
+    pauses = len(BREAK.findall(text))
+    return round(cjk / rates['cjk_chars_per_second'] + words / rates['words_per_second']
+                 + pauses * rates['pause_seconds'], 2)
+
+
 def check(data):
-    issues, rows = [], []
+    issues, warnings, rows = [], [], []
+    rates = {**DEFAULT_RATES, **{k: number(v) for k, v in data.get('speech_rates', {}).items()}}
+    margin = number(data.get('dialogue_margin', DEFAULT_MARGIN))
     previous_end = None
     for shot in data['shots']:
         identity = shot['id']
@@ -50,13 +69,32 @@ def check(data):
                 cursor = max(cursor, b)
             if cursor < duration - EPS:
                 issue('unallocated', start=cursor, end=duration)
+        if 'dialogue' in shot:
+            spoken = 0.0
+            for line in shot['dialogue']:
+                estimate = number(line['seconds']) if 'seconds' in line else speech_seconds(line['text'], rates)
+                spoken += estimate
+                label = line.get('speaker', '')
+                if 'start' in line and 'end' in line:
+                    a, b = number(line['start']), number(line['end'])
+                    if a < 0 or b <= a or b > duration + EPS:
+                        issue('dialogue_outside_window', speaker=label, start=a, end=b)
+                    elif estimate > b - a + EPS:
+                        issue('dialogue_overrun', speaker=label, text=line.get('text', ''),
+                              estimated=estimate, available=round(b - a, 2))
+                    elif estimate > (b - a) * TIGHT_RATIO:
+                        warnings.append({'shot': identity, 'code': 'dialogue_tight', 'speaker': label,
+                                         'estimated': estimate, 'available': round(b - a, 2)})
+            row['dialogue_estimate'] = round(spoken, 2)
+            if spoken + margin > duration + EPS:
+                issue('dialogue_total', estimated=round(spoken, 2), margin=margin, available=duration)
         rows.append(row)
     if 'total_duration' in data:
         total = number(data['total_duration'])
         shots = data['shots']
         if not shots or abs(number(shots[0]['start'])) > EPS or abs(number(shots[-1]['end']) - total) > EPS:
             issues.append({'shot': 'TOTAL', 'code': 'total_duration'})
-    return {'ok': not issues, 'shots': rows, 'issues': issues}
+    return {'ok': not issues, 'shots': rows, 'issues': issues, 'warnings': warnings}
 
 
 def main():

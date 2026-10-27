@@ -86,6 +86,43 @@ class HelperTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn('unallocated', [x['code'] for x in json.loads(result.stdout)['issues']])
 
+    def run_plan(self, plan):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'timing.json'
+            path.write_text(json.dumps(plan, ensure_ascii=False), encoding='utf-8')
+            result = self.invoke('check_timing.py', path)
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+            return result.returncode, json.loads(result.stdout)
+
+    def test_dialogue_that_fits_its_window_passes(self):
+        plan = {'shots': [{'id': 'S01', 'start': 0, 'end': 12, 'dialogue': [
+            {'speaker': '小陈', 'text': '他已经走了。', 'start': 0, 'end': 3},
+            {'speaker': '阿岚', 'text': '那就先放着。', 'start': 7, 'end': 9},
+        ]}]}
+        code, result = self.run_plan(plan)
+        self.assertEqual(code, 0, result)
+        self.assertAlmostEqual(result['shots'][0]['dialogue_estimate'], 2.22, places=2)
+
+    def test_long_line_in_short_window_is_reported(self):
+        line = '你根本不知道这些年我一个人是怎么熬过来的，每天晚上都在等你回来。'
+        plan = {'shots': [{'id': 'S02', 'start': 0, 'end': 4, 'dialogue': [
+            {'speaker': '母亲', 'text': line, 'start': 0, 'end': 3},
+        ]}]}
+        code, result = self.run_plan(plan)
+        self.assertEqual(code, 1)
+        codes = {x['code'] for x in result['issues']}
+        self.assertEqual(codes, {'dialogue_overrun', 'dialogue_total'})
+
+    def test_english_words_and_measured_seconds(self):
+        plan = {'speech_rates': {'words_per_second': 2}, 'shots': [{'id': 'S03', 'start': 0, 'end': 3, 'dialogue': [
+            {'text': 'Wait, what did you just say?', 'start': 0, 'end': 3.2},
+            {'text': 'MAMMY', 'seconds': 1.5},
+        ]}]}
+        code, result = self.run_plan(plan)
+        self.assertEqual(code, 1)
+        self.assertEqual(result['shots'][0]['dialogue_estimate'], 4.75)
+        self.assertEqual({x['code'] for x in result['issues']}, {'dialogue_outside_window', 'dialogue_total'})
+
 
 if __name__ == '__main__':
     unittest.main()
