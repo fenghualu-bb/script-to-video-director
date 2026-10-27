@@ -109,6 +109,8 @@ BEAT = re.compile(r'^[ \t]*(?:▶\s*|【\s*)?([\d.]+)' + DASH + r'([\d.]+)\s*秒
 REF_LABEL = re.compile(r'@\s*(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@[A-Za-z][A-Za-z0-9_\-]*|@[㐀-鿿][㐀-鿿A-Za-z0-9_]*', re.I)
 TIME_JUMP = re.compile(r'闪回|回忆中|多年后|数年后|几年后|一年后|几天后|次日|第二天|时间跳跃|时间省略|切回现在|与此同时')
 REF_BUDGET = 4
+DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
+LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
 CLAUSE_SPLIT = re.compile(r'[。；;！!？?\n]')
 
@@ -200,8 +202,20 @@ def check_assets(text):
     return issues, products
 
 
-def parse_delivery(text):
-    """Turn a delivery document into a timing plan plus structural issues and warnings."""
+def default_limit():
+    """Prompt character cap from defaults.md, or None when unset."""
+    try:
+        m = LIMIT_ROW.search(DEFAULTS.read_text(encoding='utf-8'))
+    except OSError:
+        return None
+    return int(m.group(1)) if m else None
+
+
+def parse_delivery(text, limit=None):
+    """Turn a delivery document into a timing plan plus structural issues and warnings.
+
+    limit caps the characters of each prompt block (everything inside the fence, newlines included).
+    """
     shots, issues, warnings, seen = [], [], [], set()
     asset_issues, products = check_assets(text)
     headings = list(HEADING.finditer(text))
@@ -216,6 +230,9 @@ def parse_delivery(text):
         block = CODE_BLOCK.search(span)
         if block:
             body = block.group(1)
+            shot['chars'] = len(body.rstrip('\n'))
+            if limit and shot['chars'] > limit:
+                issues.append({'shot': identity, 'code': 'prompt_over_limit', 'chars': shot['chars'], 'limit': limit})
             lead = LEAD.match(body)
             if lead and abs(float(lead.group(1)) - (end - start)) > EPS:
                 issues.append({'shot': identity, 'code': 'lead_duration',
@@ -257,8 +274,8 @@ def parse_delivery(text):
     return {'shots': shots}, issues, warnings
 
 
-def check_delivery(text, total=None):
-    plan, issues, warnings = parse_delivery(text)
+def check_delivery(text, total=None, limit=None):
+    plan, issues, warnings = parse_delivery(text, limit)
     if total is not None:
         plan['total_duration'] = total
     result = check(plan)
@@ -266,6 +283,8 @@ def check_delivery(text, total=None):
     result['warnings'] = warnings + result['warnings']
     result['ok'] = not result['issues']
     result['total'] = plan['shots'][-1]['end']
+    result['prompt_chars'] = {s['id']: s['chars'] for s in plan['shots'] if 'chars' in s}
+    result['limit'] = limit
     return result
 
 
@@ -275,10 +294,12 @@ def main():
     source.add_argument('plan', type=Path, nargs='?', help='timing plan JSON')
     source.add_argument('--delivery', type=Path, help='delivery markdown written with the delivery template')
     parser.add_argument('--total', type=float, help='expected total seconds (delivery mode)')
+    parser.add_argument('--limit', type=int, help='max characters per prompt block; default from defaults.md, 0 turns it off')
     args = parser.parse_args()
     try:
         if args.delivery:
-            result = check_delivery(args.delivery.read_text(encoding='utf-8-sig'), args.total)
+            limit = default_limit() if args.limit is None else (args.limit or None)
+            result = check_delivery(args.delivery.read_text(encoding='utf-8-sig'), args.total, limit)
         else:
             result = check(json.loads(args.plan.read_text(encoding='utf-8-sig')))
         print(json.dumps(result, ensure_ascii=True))

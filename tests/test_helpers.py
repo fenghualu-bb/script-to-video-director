@@ -274,6 +274,17 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(jumps, ['多年后'])
         self.assertNotIn('unallocated', {x['code'] for x in result['issues']})
 
+    def test_prompt_over_character_limit_is_an_issue(self):
+        body = '▶ 0-6秒 · 静\n' + '她站在门口。' * 40
+        text = '\n'.join(['### S01｜0–6秒｜x', '```text', body, '```'])
+        code, result = self.run_delivery(text, '--limit', '200')
+        self.assertEqual(code, 1)
+        over = [x for x in result['issues'] if x['code'] == 'prompt_over_limit']
+        self.assertEqual(over, [{'shot': 'S01', 'code': 'prompt_over_limit', 'chars': len(body), 'limit': 200}])
+        code, result = self.run_delivery(text, '--limit', '0')
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result['prompt_chars'], {'S01': len(body)})
+
     def test_negated_time_jump_is_not_flagged(self):
         text = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静', '她站着。不加“多年以后”字幕、闪回或回忆中的画面。', '```'])
         code, result = self.run_delivery(text)
