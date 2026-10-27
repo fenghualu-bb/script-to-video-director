@@ -108,32 +108,88 @@ TABLE_ROW = re.compile(r'^\|\s*(S[\w-]*)\s*\|\s*([\d.]+)' + DASH + r'([\d.]+)\s*
 # Quoted speech after a speaking verb; quoted sound effects such as “咔” are not dialogue.
 SPEECH = re.compile(r'(?:说|问|答|喊|叫|念|道|低语|回答)[^“”\n]{0,12}?[：:]\s*“([^”]+)”'
                     r'|(?:says?|asks?|shouts?|whispers?)[^"\n]{0,20}?[:,]\s*"([^"]+)"', re.I)
+# Script-style speech: 阿岚：“…”, 画外音：“…”, @Image 1：“…”, Leo: "...".
+COLON_SPEECH = re.compile(r'(?:^|(?<=[\s，。；！？、,.;!?）)”"]))'
+                          r'(@[^\s：:“”"]+(?:\s*\d+)?|[^\s：:“”"，。；！？、,.;!?（(]{1,12})\s*[：:]\s*[“"]([^”"]+)[”"]', re.M)
+# Speaker slots that hold on-screen text or sound, not a voice.
+NON_SPEECH = re.compile(r'字幕|文字|文案|标题|口号|标语|落版|字卡|贴字|屏幕|显示|价格|弹幕|音效|声音|环境声|底声|拟声|招牌|标签|包装|海报|横幅|通知|提示'
+                        r'|caption|text|title|super|sfx|sound|ambient|noise|logo|cta', re.I)
+
+
+def speech_lines(text):
+    """Quoted lines that will be spoken, once each, in reading order."""
+    found = {}
+    for q in SPEECH.finditer(text):
+        group = 1 if q.group(1) is not None else 2
+        found[q.start(group)] = {'text': q.group(group)}
+    for q in COLON_SPEECH.finditer(text):
+        speaker = q.group(1)
+        if q.start(2) not in found and (speaker.startswith('@') or not NON_SPEECH.search(speaker)):
+            found[q.start(2)] = {'text': q.group(2), 'speaker': speaker}
+    return [found[k] for k in sorted(found)]
 
 
 ASSET_SECTION = re.compile(r'^##\s*素材表\s*$(.*?)(?=^##\s)', re.M | re.S)
-ASSET_ROW = re.compile(r'^\|\s*(@[^|<>]+?)\s*\|', re.M)
-NUMBERED_LABEL = re.compile(r'@(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@\d+(?!\d)', re.I)
+ASSET_ROW = re.compile(r'^\|\s*(@[^|<>]+?)\s*\|(.*)$', re.M)
+# An @ that starts a label, not one inside an e-mail address.
+LABEL_START = re.compile(r'(?<![A-Za-z0-9._%+\-])@')
+NUMBERED_LABEL = re.compile(r'@\s*(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@\d+', re.I)
+NAMED_LABEL = re.compile(r'@[A-Za-z][A-Za-z0-9_\-]*|@[㐀-鿿][㐀-鿿A-Za-z0-9_]*')
+PRODUCT_ROW = re.compile(r'产品|商品|包装|瓶|罐|盒|标签|logo|product|packag', re.I)
+TEXT_BAN = re.compile(r'标签留白|不(?:要)?(?:出现|显示|带|有)(?:任何)?[^。；;\n]{0,12}?(?:文字|标志|标识|商标|logo)', re.I)
+
+
+def compact(label):
+    return re.sub(r'\s+', '', label)
+
+
+def label_pattern(label):
+    """Match a listed label as a whole label: @Image 1 matches @image1 but not @Image 10 or @Image 1a."""
+    body = compact(label)
+    tail = r'(?![A-Za-z0-9_])' if re.match(r'[A-Za-z0-9_]', body[-1]) else ''
+    return re.compile(r'\s*'.join(map(re.escape, body)) + tail, re.I)
 
 
 def check_assets(text):
-    """Labels in prompt blocks must be listed in 素材表, and listed labels must be used."""
+    """Labels in prompt blocks must be listed in 素材表, and listed labels must be used.
+
+    Returns issues plus the patterns of listed labels that carry a product.
+    """
     section = ASSET_SECTION.search(text + '\n## end\n')
-    listed = [label.strip() for label in ASSET_ROW.findall(section.group(1))] if section else []
+    issues, seen, listed, products = [], set(), [], []
+    for label, rest in (ASSET_ROW.findall(section.group(1)) if section else []):
+        label = label.strip()
+        if compact(label).lower() in seen:
+            issues.append({'shot': 'ASSETS', 'code': 'asset_duplicate', 'label': label})
+            continue
+        seen.add(compact(label).lower())
+        listed.append((label, label_pattern(label)))
+        if PRODUCT_ROW.search(rest):
+            products.append(listed[-1][1])
+    # Longest first, so @Image 10 is tried before @Image 1 and @小美妈妈 before @小美.
+    listed.sort(key=lambda item: -len(compact(item[0])))
     prompts = '\n'.join(CODE_BLOCK.findall(text))
-    issues = []
-    for label in listed:
-        if label not in prompts:
+    used, unlisted = set(), set()
+    for at in LABEL_START.finditer(prompts):
+        label = next((name for name, pattern in listed if pattern.match(prompts, at.start())), None)
+        if label:
+            used.add(label)
+            continue
+        token = NUMBERED_LABEL.match(prompts, at.start()) or NAMED_LABEL.match(prompts, at.start())
+        if token:
+            unlisted.add(re.sub(r'\s+', ' ', token.group()))
+    for label, _ in sorted(listed):
+        if label not in used:
             issues.append({'shot': 'ASSETS', 'code': 'asset_unused', 'label': label})
-    normalized = {re.sub(r'\s+', '', label).lower() for label in listed}
-    for label in sorted(set(NUMBERED_LABEL.findall(prompts))):
-        if re.sub(r'\s+', '', label).lower() not in normalized:
-            issues.append({'shot': 'ASSETS', 'code': 'asset_unlisted', 'label': label})
-    return issues
+    for label in sorted(unlisted):
+        issues.append({'shot': 'ASSETS', 'code': 'asset_unlisted', 'label': label})
+    return issues, products
 
 
 def parse_delivery(text):
-    """Turn a delivery document into a timing plan plus structural issues."""
-    shots, issues, seen = [], [], set()
+    """Turn a delivery document into a timing plan plus structural issues and warnings."""
+    shots, issues, warnings, seen = [], [], [], set()
+    asset_issues, products = check_assets(text)
     headings = list(HEADING.finditer(text))
     for m in headings:
         identity, start, end = m.group(1), float(m.group(2)), float(m.group(3))
@@ -155,32 +211,36 @@ def parse_delivery(text):
                 shot['events'] = [{'start': float(s.group(1)), 'end': float(s.group(2))} for s in steps]
             dialogue = []
             for s in steps:
-                for q in SPEECH.finditer(s.group(3)):
-                    dialogue.append({'text': q.group(1) or q.group(2),
-                                     'start': float(s.group(1)), 'end': float(s.group(2))})
-            untimed = STEP.sub('', body)
-            dialogue += [{'text': q.group(1) or q.group(2)} for q in SPEECH.finditer(untimed)]
+                for line in speech_lines(s.group(3)):
+                    dialogue.append({**line, 'start': float(s.group(1)), 'end': float(s.group(2))})
+            dialogue += speech_lines(STEP.sub('', body))
             if dialogue:
                 shot['dialogue'] = dialogue
+            texts = [line['text'] for line in dialogue]
+            for repeated in sorted({t for t in texts if texts.count(t) > 1}):
+                warnings.append({'shot': identity, 'code': 'dialogue_repeated', 'text': repeated})
+            if TEXT_BAN.search(body) and any(p.search(body) for p in products):
+                warnings.append({'shot': identity, 'code': 'text_ban_vs_product_label'})
         shots.append(shot)
     if not shots:
         raise ValueError('No shot headings like "### S01｜0–4秒｜…" found')
-    issues += check_assets(text)
+    issues += asset_issues
     windows = {s['id']: (s['start'], s['end']) for s in shots}
     for row in TABLE_ROW.finditer(text):
         identity, a, b = row.group(1), float(row.group(2)), float(row.group(3))
         if identity in windows and (abs(windows[identity][0] - a) > EPS or abs(windows[identity][1] - b) > EPS):
             issues.append({'shot': identity, 'code': 'table_mismatch', 'table': [a, b],
                            'heading': list(windows[identity])})
-    return {'shots': shots}, issues
+    return {'shots': shots}, issues, warnings
 
 
 def check_delivery(text, total=None):
-    plan, issues = parse_delivery(text)
+    plan, issues, warnings = parse_delivery(text)
     if total is not None:
         plan['total_duration'] = total
     result = check(plan)
     result['issues'] = issues + result['issues']
+    result['warnings'] = warnings + result['warnings']
     result['ok'] = not result['issues']
     result['total'] = plan['shots'][-1]['end']
     return result

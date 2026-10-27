@@ -1,4 +1,4 @@
-"""Register immutable source snapshots; this does not read or learn their meaning."""
+"""Register immutable source snapshots and list unmerged feedback; this does not read or learn their meaning."""
 import argparse
 from datetime import date
 import hashlib
@@ -105,6 +105,35 @@ def verify(library):
     return {'ok': not issues, 'sources': len(ids), 'files': count, 'issues': issues}
 
 
+FEEDBACK_FIELDS = {'scene': '场面', 'model': '模型与输入', 'scope': '适用范围', 'methods': '相关方法',
+                   'change': '改法', 'evidence': '证据状态'}
+MERGED = re.compile(r'^\s*[-*]?\s*已合并至\s*(.+)$', re.M)
+
+
+def feedback(library, include_merged=False):
+    """List light-path feedback records; a record is merged once it has a 已合并至 line."""
+    library = library.resolve()
+    pending, merged = [], []
+    for path in sorted((library / 'feedback').glob('*.md')):
+        if path.name.lower() == 'readme.md':
+            continue
+        text = path.read_text(encoding='utf-8-sig')
+        title = re.search(r'^#\s+(.+)$', text, re.M)
+        entry = {'file': path.relative_to(library).as_posix(), 'title': title.group(1).strip() if title else path.stem}
+        for key, name in FEEDBACK_FIELDS.items():
+            field = re.search(r'^\s*-\s*' + name + r'\s*[：:]\s*(.*)$', text, re.M)
+            entry[key] = field.group(1).strip() if field else ''
+        mark = MERGED.search(text)
+        if mark:
+            merged.append({**entry, 'merged_into': mark.group(1).strip()})
+        else:
+            pending.append(entry)
+    result = {'pending': pending}
+    if include_merged:
+        result['merged'] = merged
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -116,12 +145,17 @@ def main():
     for command in ['verify', 'list']:
         sub = commands.add_parser(command)
         sub.add_argument('--library', type=Path, default=DEFAULT_LIBRARY)
+    pending = commands.add_parser('feedback', help='list feedback records not yet merged into method cards')
+    pending.add_argument('--library', type=Path, default=DEFAULT_LIBRARY)
+    pending.add_argument('--all', action='store_true', help='also list merged records')
     args = parser.parse_args()
     try:
         if args.command == 'add':
             result = register(args)
         elif args.command == 'verify':
             result = verify(args.library)
+        elif args.command == 'feedback':
+            result = feedback(args.library, args.all)
         else:
             result = load(args.library)
         print(json.dumps(result, ensure_ascii=True))

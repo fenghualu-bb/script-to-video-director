@@ -166,6 +166,97 @@ class HelperTests(unittest.TestCase):
         found = {(x['code'], x['label']) for x in result['issues']}
         self.assertEqual(found, {('asset_unused', '@Image 2'), ('asset_unlisted', '@Image 3')})
 
+    def asset_issues(self, rows, prompt):
+        text = '\n'.join(['## 素材表', '| 标签 | 素材 |', '| --- | --- |', *rows, '',
+                          '## 提示词', '### S01｜0–4秒｜Seedance 2.5', '```text', '4秒，' + prompt, '```'])
+        code, result = self.run_delivery(text)
+        return code, {(x['code'], x['label']) for x in result['issues'] if x['shot'] == 'ASSETS'}
+
+    def test_numbered_label_is_not_satisfied_by_a_longer_number(self):
+        code, found = self.asset_issues(['| @Image 1 | 定妆照 |', '| @Image 10 | 空景 |'], '@Image 10 的门口。')
+        self.assertEqual(code, 1)
+        self.assertEqual(found, {('asset_unused', '@Image 1')})
+        code, found = self.asset_issues(['| @Image 1 | 定妆照 |'], '@Image 10 的门口。')
+        self.assertEqual(found, {('asset_unused', '@Image 1'), ('asset_unlisted', '@Image 10')})
+
+    def test_label_spacing_and_case_still_match(self):
+        code, found = self.asset_issues(['| @Image 1 | 定妆照 |', '| @图片2 | 空景 |'], '@image1 的女主在 @图片 2 的门口。')
+        self.assertEqual((code, found), (0, set()))
+
+    def test_unlisted_named_subjects_are_reported(self):
+        code, found = self.asset_issues(['| @Grace | 主体 |'], '@Grace的右手边是 @Leo，@Gracey 在门口。联系 a@b.com 不算素材。')
+        self.assertEqual(found, {('asset_unlisted', '@Leo'), ('asset_unlisted', '@Gracey')})
+
+    def test_cjk_subject_label_matches_without_trailing_space(self):
+        code, found = self.asset_issues(['| @小美 | 主体 |', '| @小美妈妈 | 主体 |'], '@小美妈妈看着@小美走向门口。')
+        self.assertEqual((code, found), (0, set()))
+
+    def test_duplicate_asset_rows_are_reported(self):
+        code, found = self.asset_issues(['| @Image 1 | 定妆照 |', '| @Image1 | 空景 |'], '@Image 1 的女主。')
+        self.assertEqual(found, {('asset_duplicate', '@Image1')})
+
+    def delivery_shot(self, *body, assets=()):
+        table = ['## 素材表', '| 标签 | 素材 |', '| --- | --- |', *assets, ''] if assets else []
+        text = '\n'.join([*table, '### S01｜0–6秒｜通用底稿', '```text', '6秒，夜。', *body, '```'])
+        return self.run_delivery(text)
+
+    def test_name_colon_dialogue_is_timed_but_screen_text_is_not(self):
+        code, result = self.delivery_shot(
+            '0—3秒：小陈放下信封。阿岚：“那就先放着。”屏幕文字：“96小时持久控油”',
+            '3—6秒：字幕：“第二天”。画外音：“走吧。”@Image 1：“好。”',
+            assets=['| @Image 1 | 定妆照 |'])
+        self.assertEqual(code, 0, result)
+        expected = round(5 / 4.5, 2) + round(2 / 4.5, 2) + round(1 / 4.5, 2)
+        self.assertAlmostEqual(result['shots'][0]['dialogue_estimate'], expected, places=2)
+
+    def test_verb_and_name_colon_do_not_double_count(self):
+        code, result = self.delivery_shot('0—6秒：小陈说：“走吧。”')
+        self.assertAlmostEqual(result['shots'][0]['dialogue_estimate'], round(2 / 4.5, 2), places=2)
+
+    def test_name_colon_overrun_is_reported(self):
+        line = '你根本不知道这些年我一个人是怎么熬过来的。'
+        code, result = self.delivery_shot(f'0—1秒：母亲：“{line}”', '1—6秒：她转身。')
+        self.assertEqual(code, 1)
+        self.assertIn('dialogue_overrun', {x['code'] for x in result['issues']})
+
+    def test_repeated_line_in_one_block_warns(self):
+        code, result = self.delivery_shot('0—3秒：阿岚：“那就先放着。”', '3—6秒：她低声说：“那就先放着。”')
+        self.assertIn('dialogue_repeated', {x['code'] for x in result['warnings']})
+
+    def test_global_text_ban_conflicting_with_product_reference_warns(self):
+        text = '\n'.join([
+            '## 素材表', '| 标签 | 素材 | 职责 |', '| --- | --- | --- |', '| @Image 1 | 洗发水瓶 | 产品外形与标签 |', '',
+            '### S01｜0–4秒｜Seedance 2.5', '```text', '4秒，@Image 1 的瓶子立在洗手台上。画面中不出现任何文字、字幕或标志，瓶身标签留白。', '```',
+            '### S02｜4–8秒｜Seedance 2.5', '```text', '4秒，@Image 1 的瓶子特写。瓶身标签和logo按 @Image 1 保持原样，不新增任何文字或字幕。', '```',
+        ])
+        code, result = self.run_delivery(text)
+        self.assertEqual(code, 0, result)
+        self.assertEqual([x['shot'] for x in result['warnings'] if x['code'] == 'text_ban_vs_product_label'], ['S01'])
+
+    def write_feedback(self, folder, name, body):
+        path = folder / 'feedback' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding='utf-8')
+
+    def test_pending_feedback_lists_only_unmerged_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Path(tmp)
+            self.write_feedback(library, 'README.md', '# 轻量反馈记录\n已合并至 Mxx（日期）\n')
+            self.write_feedback(library, '2026-10-27-手持遮手.md', '\n'.join([
+                '# 2026-10-27 手持遮手', '- 模型与输入：Seedance 2.5，文生', '- 适用范围：叙事短片，手部关键动作',
+                '- 相关方法：M08', '- 证据状态：仅转述']))
+            self.write_feedback(library, '2026-10-26-字幕.md', '\n'.join([
+                '# 2026-10-26 字幕', '- 相关方法：M06', '- 证据状态：observed', '', '已合并至 M06（2026-10-27）']))
+            result = self.invoke('learning_store.py', 'feedback', '--library', library)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            entries = json.loads(result.stdout)['pending']
+            self.assertEqual([e['file'] for e in entries], ['feedback/2026-10-27-手持遮手.md'])
+            self.assertEqual(entries[0]['model'], 'Seedance 2.5，文生')
+            self.assertEqual(entries[0]['scope'], '叙事短片，手部关键动作')
+            self.assertEqual(entries[0]['methods'], 'M08')
+            every = json.loads(self.invoke('learning_store.py', 'feedback', '--all', '--library', library).stdout)
+            self.assertEqual(len(every['pending']) + len(every['merged']), 2)
+
 
 if __name__ == '__main__':
     unittest.main()
