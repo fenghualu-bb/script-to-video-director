@@ -123,6 +123,38 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(result['shots'][0]['dialogue_estimate'], 4.75)
         self.assertEqual({x['code'] for x in result['issues']}, {'dialogue_outside_window', 'dialogue_total'})
 
+    def run_delivery(self, text, *extra):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'delivery.md'
+            path.write_text(text, encoding='utf-8')
+            result = self.invoke('check_timing.py', '--delivery', path, *extra)
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+            return result.returncode, json.loads(result.stdout)
+
+    def test_template_example_reads_as_delivery(self):
+        template = (ROOT / 'references' / 'delivery-template.md').read_text(encoding='utf-8')
+        example = template[template.index('## 完整示例'):]
+        code, result = self.run_delivery(example, '--total', '12')
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result['total'], 12)
+        self.assertAlmostEqual(result['shots'][0]['dialogue_estimate'], 2.22, places=2)
+
+    def test_delivery_structure_errors_are_reported(self):
+        text = '\n'.join([
+            '| 镜号 | 时间 |', '| --- | --- |', '| S01 | 0–3秒 |', '| S02 | 3–5秒 |', '',
+            '### S01｜0–3秒｜通用底稿', '```text', '4秒，夜。', '0—1秒：他推门。',
+            '1—3秒：他说：“走吧。”门“咔”一声合上。', '```',
+            '### S02｜3–6秒｜通用底稿', '```text', '3秒，走廊。', '0—2秒：脚步声。', '```',
+            '### S03｜6–8秒｜后期制作', 'Logo 淡入，后期制作。',
+        ])
+        code, result = self.run_delivery(text)
+        self.assertEqual(code, 1)
+        found = {(x['shot'], x['code']) for x in result['issues']}
+        self.assertEqual(found, {('S01', 'lead_duration'), ('S02', 'table_mismatch'), ('S02', 'unallocated')})
+        self.assertEqual(result['total'], 8)
+        s01 = result['shots'][0]
+        self.assertAlmostEqual(s01['dialogue_estimate'], round(2 / 4.5, 2), places=2)
+
 
 if __name__ == '__main__':
     unittest.main()

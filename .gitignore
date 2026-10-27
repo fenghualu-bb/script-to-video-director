@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 .source-write.lock
 .staging-*/
+evals/trials/
