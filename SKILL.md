@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概 and wants 人物调度 plus AI 视频提示词 in one pass (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, or feeds 提示词截图/拉片/成片反馈 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # 剧本调度与提示词导演
@@ -13,7 +13,7 @@ metadata:
 
 | 本次请求 | 必读与交付 |
 | --- | --- |
-| 给剧本，要调度和提示词 | [调度](references/directing.md)、[提示词](references/prompt-writing.md)、[交付模板](references/delivery-template.md)、[方法索引](library/index.md)、[默认设置](defaults.md)。同一轮交付调度与对应提示词。 |
+| 给剧本，要调度和提示词 | [调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[提示词](references/prompt-writing.md)、[交付模板](references/delivery-template.md)、[方法索引](library/index.md)、[默认设置](defaults.md)。同一轮交付调度与对应提示词。 |
 | 给生成结果或一句反馈 | 当前剧本/调度/提示词与实际结果。定位问题、局部返修，并按[学习协议](references/learning.md)的轻量反馈记一条。 |
 | 给截图、文档、参考片，要学习 | [学习协议](references/learning.md)完整流程、方法索引、相关方法。实际更新方法库。 |
 | 有参考图/视频/音色，或多人、多机位、分段生成要锁站位 | 加读[资产引用与空间站位](references/assets-and-spatial.md)：素材表、引用契约、场景坐标与站位卡、各模型 @ 写法。 |
@@ -33,7 +33,7 @@ metadata:
 
 1. 区分原文事实、导演选择和待核实条件。导演选择直接写进方案，集中列在交付末尾的“暂定”里。
 2. 按“谁想对谁做什么、何事触发、注意或关系怎样改变”拆节拍。调度写清人物起点、朝向/视线、身体与持物、动作路径、接触和终点；机位移动与朝向变化分开写。
-3. 镜头按叙事职责选择，景别让关键动作和反应看得见。固定机位、少动作、停顿都是正当选择；手持、硬切、极近景、拉远按需使用。
+3. 镜头按叙事职责选择，景别让关键动作和反应看得见。固定机位、少动作、停顿都是正当选择；手持、硬切、极近景、拉远按需使用。复杂运镜、一镜到底、多人和对白覆盖先填[镜头卡](references/cinematography.md)：机位与距离高度、焦段、运动起止与触发、焦点、光的世界方向、前景。
 4. 调度与提示词共用镜号、时间边界和起终状态。每句台词在一镜正文里只出现一次；前置动作要留出时间，不靠“同时”省掉。
 5. 有明确时间线时，用[时长工具](references/tooling.md)核对分步算术和台词时长，再人工判断动作、停顿与可见性。
 6. 目标模型：本次指定的优先，其次用[默认设置](defaults.md)；都没有就写模型无关底稿并在小标题标明。目标为 Seedance 2.5 且有 `seedance-2-5-video-director` 时用它的写法；其他模型按其当前真实能力写。
