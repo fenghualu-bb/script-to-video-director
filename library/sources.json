@@ -577,6 +577,96 @@
           "bytes": 236314
         }
       ]
+    },
+    {
+      "id": "W006",
+      "title": "W006 阅读笔记：Google《ABCDs of effective video ads》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W006/01-W006-google-abcd-notes.md",
+          "original_name": "W006-google-abcd-notes.md",
+          "sha256": "6fbbdc049885ab4402c78ec789c544c820f62716b1ab0d0d9754f154b7ed1443",
+          "bytes": 1517
+        }
+      ]
+    },
+    {
+      "id": "W007",
+      "title": "W007 阅读笔记：TikTok《Creative best practices for performance ads》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W007/01-W007-tiktok-creative-notes.md",
+          "original_name": "W007-tiktok-creative-notes.md",
+          "sha256": "94c6bf969a54c4b06bb7f1f4de8c61e870de86c3cc6e91f9ae6a9cd84c028b44",
+          "bytes": 1202
+        }
+      ]
+    },
+    {
+      "id": "W008",
+      "title": "W008 阅读笔记：《即梦 Seedance 2.0 提示词完全指南》（官方59套提示词拆解转载）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W008/01-W008-seedance-59cases-notes.md",
+          "original_name": "W008-seedance-59cases-notes.md",
+          "sha256": "40a67d99738fa3c1ea735c024e51f684853bf0704533508c189401bced4e90d3",
+          "bytes": 1661
+        }
+      ]
+    },
+    {
+      "id": "W009",
+      "title": "W009 阅读笔记：广告门《如何视频带货高转化？4步写出爆款带货脚本》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W009/01-W009-adquan-selling-script-notes.md",
+          "original_name": "W009-adquan-selling-script-notes.md",
+          "sha256": "3fcb6d4f048f09d18d92174966423e720898608f862958b279c6f1dcf0cb4129",
+          "bytes": 1091
+        }
+      ]
+    },
+    {
+      "id": "W010",
+      "title": "W010 阅读笔记：Masonry《Kling AI Image-to-Video Prompts for Product Ads》",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W010/01-W010-masonry-kling-product-ad-notes.md",
+          "original_name": "W010-masonry-kling-product-ad-notes.md",
+          "sha256": "72421a4be9fd7dcc6bf269e8c57ba3ff716d2e806250dc233b44c421b34dc86b",
+          "bytes": 1918
+        }
+      ]
+    },
+    {
+      "id": "W011",
+      "title": "W011 阅读笔记：国家药监局《化妆品功效宣称评价规范》（2021）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W011/01-W011-nmpa-efficacy-claims-notes.md",
+          "original_name": "W011-nmpa-efficacy-claims-notes.md",
+          "sha256": "e98308cd4631d92b7504402dcdad8bfbf3d6496a15b20d9c2d7d3ef34c9e1844",
+          "bytes": 1442
+        }
+      ]
     }
   ]
 }
