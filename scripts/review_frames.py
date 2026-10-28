@@ -16,7 +16,9 @@ DASH = r'\s*[–—\-~～]\s*'
 BEAT_SPEC = re.compile(r'([\d.]+)' + DASH + r'([\d.]+)')
 FONT_CANDIDATES = ['C:/Windows/Fonts/msyh.ttc', 'C:/Windows/Fonts/simhei.ttf',
                    '/System/Library/Fonts/PingFang.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']
-CHECKS = ['身份', '服装道具与归属', '动作与物理', '运镜', '光', '时间', '声音（人听）', '文字']
+# 人体完整 comes first: a body fused into furniture or missing limbs makes the clip unusable
+# regardless of everything else, and it is easy to miss on thumbnails.
+CHECKS = ['人体完整与接地', '身份', '服装道具与归属', '动作与物理', '运镜', '光', '时间', '声音（人听）', '文字']
 
 
 def run(args):
@@ -64,9 +66,10 @@ def sample_times(length, every, beats):
     return sorted(marks.items())
 
 
-def extract(video, when, target, width):
+def extract(video, when, target, width=None):
+    scale = ['-vf', f'scale={width}:-2'] if width else []
     result = run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{when:.2f}', '-i', str(video), '-frames:v', '1',
-                  '-vf', f'scale={width}:-2', '-q:v', '3', str(target)])
+                  *scale, '-q:v', '2', str(target)])
     if result.returncode != 0 or not target.exists():
         raise ValueError(f'ffmpeg could not read a frame at {when:.2f}s: ' + result.stderr.strip()[:200])
 
@@ -101,10 +104,15 @@ def build_sheets(items, out, columns, per_sheet):
     return sheets
 
 
-def write_review(out, video, length, beats, items, sheets):
+def write_review(out, video, length, beats, items, sheets, keyframes):
     lines = [f'# 回看记录：{Path(video).name}', '',
              f'- 视频时长：{length:.2f} 秒', f'- 拍：{", ".join(f"{a:g}-{b:g}" for a, b in beats)}',
-             f'- 联系表：{", ".join(s.name for s in sheets)}', '',
+             f'- 联系表：{", ".join(s.name for s in sheets)}',
+             f'- 原分辨率关键帧：keyframes/（{len(keyframes)} 张，每拍起、中、末）', '',
+             '## 先做人体检查（不过就判不可用）', '',
+             '打开 keyframes/ 的原分辨率帧，逐个人物从头到脚看：头、躯干、双臂双手、胯、双腿双脚都在；',
+             '脚踩在地面上，或被前景物体合理遮挡（遮挡物后面的空隙里应能看到该看到的身体部位）；',
+             '没有和桌台、椅子、墙、其他人融合或穿插；手指数量与关节正常。不要只看缩略图。', '',
              '## 验收表（每格写“过”或具体问题）', '',
              '| 拍 | ' + ' | '.join(CHECKS) + ' | 结论 |',
              '| --- |' + ' --- |' * (len(CHECKS) + 1)]
@@ -140,14 +148,20 @@ def main():
         out = args.out or args.video.with_name(args.video.stem + '-review')
         frames = out / 'frames'
         frames.mkdir(parents=True, exist_ok=True)
-        items = []
+        keydir = out / 'keyframes'
+        keydir.mkdir(exist_ok=True)
+        items, keyframes = [], []
         for when, label in sample_times(length, args.every, beat_list):
             target = frames / f't{when:07.2f}.jpg'
             extract(args.video, when, target, args.width)
             items.append((when, label, target))
+            if label:
+                key = keydir / f't{when:07.2f}.jpg'
+                extract(args.video, when, key)
+                keyframes.append(key)
         sheets = build_sheets(items, out, args.columns, args.per_sheet)
-        write_review(out, args.video, length, beat_list, items, sheets)
-        print(json.dumps({'ok': True, 'duration': round(length, 2), 'frames': len(items),
+        write_review(out, args.video, length, beat_list, items, sheets, keyframes)
+        print(json.dumps({'ok': True, 'duration': round(length, 2), 'frames': len(items), 'keyframes': len(keyframes),
                           'sheets': [str(s) for s in sheets], 'review': str(out / 'review.md')}, ensure_ascii=True))
         return 0
     except (OSError, ValueError, KeyError, ImportError) as exc:

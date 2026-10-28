@@ -306,9 +306,13 @@ class HelperTests(unittest.TestCase):
             summary = json.loads(result.stdout)
             # 0,1,2,3 every second, plus beat 1 at 0.1/1.0/1.9 and beat 2 at 2.1/3.0/3.9 (1.0 and 3.0 shared).
             self.assertEqual(summary['frames'], 8)
+            # Native-resolution keyframes at each beat start, middle and end: 0.1, 1.0, 1.9, 2.1, 3.0, 3.9.
+            self.assertEqual(summary['keyframes'], 6)
+            self.assertEqual(len(list((out / 'keyframes').glob('*.jpg'))), 6)
             self.assertTrue((out / 'sheet-1.jpg').exists())
             review = (out / 'review.md').read_text(encoding='utf-8')
             self.assertIn('拍2 2–4秒', review)
+            self.assertIn('| 拍 | 人体完整与接地 |', review)
 
 
 if __name__ == '__main__':
