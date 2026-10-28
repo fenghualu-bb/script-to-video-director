@@ -291,6 +291,31 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(code, 0, result)
         self.assertNotIn('time_jump_in_generation', {x['code'] for x in result['warnings']})
 
+    DESIGN_CODES = {'cross_cut_line_unanchored', 'scene_ref_framing_unbounded', 'body_object_relation_missing', 'in_display_reference'}
+
+    def design_codes(self, text):
+        _, result = self.run_delivery(text)
+        return {x['code'] for x in result['warnings']} & self.DESIGN_CODES
+
+    def test_rejected_videos_trigger_design_warnings(self):
+        fixtures = ROOT / 'tests' / 'fixtures'
+        self.assertEqual(self.design_codes((fixtures / 'negative_video13.md').read_text(encoding='utf-8')),
+                         {'cross_cut_line_unanchored'})
+        self.assertEqual(self.design_codes((fixtures / 'negative_video7.md').read_text(encoding='utf-8')),
+                         {'scene_ref_framing_unbounded', 'body_object_relation_missing', 'in_display_reference'})
+
+    def test_fixed_designs_pass_design_checks(self):
+        cut = '\n'.join(['### S01-S02｜0–15秒｜x', '```text', '▶ 0-7秒 · 镜头一', '她开口说明。',
+                         '她说完“充分的好奇”、换气的那一刻，硬切到镜头二。', '▶ 7-15秒 · 镜头二',
+                         '后半句作为她的画外女声无缝继续，在本镜说完。', '{这个原始人仰望星空，符合报警条件。}', '```'])
+        self.assertEqual(self.design_codes(cut), set())
+        room = '\n'.join(['### S01｜0–8秒｜x', '```text', '▶ 0-8秒 · 报告',
+                          '[image]只借观察室的控制台形制与光色，不沿用它的取景和景别。',
+                          '他站在控制台左端之外，双脚着地，腰臀和腿都在台体外，右手搭在台沿。', '```'])
+        self.assertEqual(self.design_codes(room), set())
+        seated = '\n'.join(['### S01｜0–8秒｜x', '```text', '▶ 0-8秒 · 争执', '他手掌撑住桌沿，不站起、不逼近她。', '```'])
+        self.assertEqual(self.design_codes(seated), set())
+
     def test_review_frames_builds_sheet_and_review(self):
         import shutil
         if not (shutil.which('ffmpeg') and shutil.which('ffprobe')):

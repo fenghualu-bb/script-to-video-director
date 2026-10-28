@@ -113,6 +113,7 @@ DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
 LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
 CLAUSE_SPLIT = re.compile(r'[。；;！!？?\n]')
+BRACE_SPEECH = re.compile(r'[{｛]([^{}｛｝\n]*[。！？][^{}｛｝\n]*)[}｝]')
 
 
 def beat_spans(body):
@@ -142,7 +143,50 @@ def speech_lines(text):
         speaker = q.group(1)
         if q.start(2) not in found and (speaker.startswith('@') or not NON_SPEECH.search(speaker)):
             found[q.start(2)] = {'text': q.group(2), 'speaker': speaker}
+    # A full line set off in braces, as in “完整台词……：{……。}”.
+    for q in BRACE_SPEECH.finditer(text):
+        if q.start(1) not in found:
+            found[q.start(1)] = {'text': q.group(1)}
     return [found[k] for k in sorted(found)]
+
+
+# Design checks learned from generated videos the user rejected (tests/fixtures/negative_*.md).
+# Rates used to guess how fast the model will actually speak: two Seedance 2.5 samples ran
+# about 5.0 and 6.0 Chinese characters per second, faster than the 4.5 used for overrun checks.
+OBSERVED_RATES = {'cjk_chars_per_second': 5.0, 'words_per_second': 2.8, 'pause_seconds': 0.25}
+SCENE_REF = re.compile(r'参考[^。\n]{0,30}?(?:整体视角|空场|空景|场景图|观察室|房间|全景|场景)')
+FRAMING_GUARD = re.compile(r'(?:不复制|不继承|不沿用|不照搬|不要沿用|不要复制)[^。\n]{0,12}?(?:机位|取景|景别|视角|构图)')
+FURNITURE = re.compile(r'控制台|台沿|台面|操作台|工作台|桌|吧台|柜台')
+STAND_CONTACT = re.compile(r'站|撑|搭在|俯身|靠近|倚')
+BODY_RELATION = re.compile(r'台体外|桌外|台外|腰臀|双脚(?:着地|踩)|脚踩|离台沿|离桌|不进入台|不跨台|在桌后|在台后|隔着|坐在|坐着|坐于|不站起')
+# A line carried across a cut as off-screen voice, with no anchor saying where in the sentence the cut falls.
+CROSS_CUT_LINE = re.compile(r'画外[^。\n]{0,12}?(?:继续|续说)|无缝继续|连续覆盖两镜')
+CUT_ANCHOR = re.compile(r'(?:说完|说到|念完)[^。\n]{0,40}?切|之后[^。\n]{0,6}切|换气[^。\n]{0,8}切')
+IN_DISPLAY = re.compile(r'映射到|显示在|显示于|显示内|屏幕上显示|屏幕中显示|投影在|播放在|全息[^。\n]{0,8}中央[^。\n]{0,6}显示')
+REF_TOKEN = re.compile(r'\[image\]|@|图\s*\d', re.I)
+
+
+def design_warnings(identity, body, duration, dialogue):
+    """Warnings for prompt designs that failed in real generations."""
+    out = []
+    # Silence alone is not a defect (most gold prompts fill long silences with visible performance);
+    # the video 13 failure was a line carried across a cut with no anchor for where the cut falls,
+    # so the model finished early and the rest of the shot froze.
+    if dialogue and CROSS_CUT_LINE.search(body) and not CUT_ANCHOR.search(body):
+        spoken = sum(speech_seconds(line['text'], OBSERVED_RATES) for line in dialogue)
+        out.append({'shot': identity, 'code': 'cross_cut_line_unanchored', 'spoken': round(spoken, 1),
+                    'duration': duration})
+    for sentence in re.split(r'[。\n]', body):
+        if SCENE_REF.search(sentence) and REF_TOKEN.search(sentence) and not FRAMING_GUARD.search(body):
+            out.append({'shot': identity, 'code': 'scene_ref_framing_unbounded', 'text': sentence.strip()[:40]})
+            break
+    if FURNITURE.search(body) and STAND_CONTACT.search(body) and not BODY_RELATION.search(body):
+        out.append({'shot': identity, 'code': 'body_object_relation_missing'})
+    for sentence in re.split(r'[。\n]', body):
+        if IN_DISPLAY.search(sentence) and REF_TOKEN.search(sentence):
+            out.append({'shot': identity, 'code': 'in_display_reference', 'text': sentence.strip()[:40]})
+            break
+    return out
 
 
 ASSET_SECTION = re.compile(r'^##\s*素材表\s*$(.*?)(?=^##\s)', re.M | re.S)
@@ -254,6 +298,7 @@ def parse_delivery(text, limit=None):
                          if not NEGATION.search(CLAUSE_SPLIT.split(body[:j.start()])[-1])), None)
             if jump:
                 warnings.append({'shot': identity, 'code': 'time_jump_in_generation', 'text': jump.group()})
+            warnings += design_warnings(identity, body, end - start, dialogue)
             if dialogue:
                 shot['dialogue'] = dialogue
             texts = [line['text'] for line in dialogue]
