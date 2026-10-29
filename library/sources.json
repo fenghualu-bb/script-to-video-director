@@ -751,6 +751,501 @@
           "bytes": 487167
         }
       ]
+    },
+    {
+      "id": "W012",
+      "title": "W012 阅读笔记：Roger Deakins 谈《1917》与《金翅雀》（American Cinematographer）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only (补读见W038)",
+      "files": [
+        {
+          "path": "sources/W012/01-W012.md",
+          "original_name": "W012.md",
+          "sha256": "33c72bef8680889a57e6de77cf59830e7cff08977291475ce5750735540a0795",
+          "bytes": 1520
+        }
+      ]
+    },
+    {
+      "id": "W013",
+      "title": "W013 阅读笔记：Janusz Kaminski 谈《战马》（British Cinematographer）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W013/01-W013.md",
+          "original_name": "W013.md",
+          "sha256": "770eb2f59571e11821c61c93ac08c2d738568ab708e630759ae33ba1e14523d7",
+          "bytes": 928
+        }
+      ]
+    },
+    {
+      "id": "W014",
+      "title": "W014 阅读笔记：Kaminski 谈《战马》的风景（In Contention / HitFix）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W014/01-W014.md",
+          "original_name": "W014.md",
+          "sha256": "8cb3ec46e5c1bb366d014659eeae4468d1d1600e9bccb977190b8b1dcaaa6874",
+          "bytes": 798
+        }
+      ]
+    },
+    {
+      "id": "W015",
+      "title": "W015 阅读笔记：李屏宾访谈（Film Comment）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W015/01-W015.md",
+          "original_name": "W015.md",
+          "sha256": "68eb0ab0d026e209cb77ea2ba5c2e35ba3768aa8484e28d0367aea7f3a8f2bc9",
+          "bytes": 1015
+        }
+      ]
+    },
+    {
+      "id": "W016",
+      "title": "W016 阅读笔记：侯孝贤谈《刺客聂隐娘》（Film Comment）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only (补读见W038)",
+      "files": [
+        {
+          "path": "sources/W016/01-W016.md",
+          "original_name": "W016.md",
+          "sha256": "4de65cf81eac99b3cca3058d8647df40e7f9dfaf7d5cdc905e8137aef277bc97",
+          "bytes": 764
+        }
+      ]
+    },
+    {
+      "id": "W017",
+      "title": "W017 阅读笔记：《刺客聂隐娘》片场记（Bordwell 博客，James Udden 客座）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only (补读见W038)",
+      "files": [
+        {
+          "path": "sources/W017/01-W017.md",
+          "original_name": "W017.md",
+          "sha256": "cd3f49dcf112f4ac5129f8145b3cd3aa68530bf61b304ac736702113396c09ac",
+          "bytes": 711
+        }
+      ]
+    },
+    {
+      "id": "W018",
+      "title": "W018 阅读笔记：Bordwell：纵深调度与长焦美学（早期侯孝贤，重贴）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only (补读见W038)",
+      "files": [
+        {
+          "path": "sources/W018/01-W018.md",
+          "original_name": "W018.md",
+          "sha256": "d069edacad148480d4f83b0c225097d17c2a4768e496f743d35ad6d947d7ba56",
+          "bytes": 1071
+        }
+      ]
+    },
+    {
+      "id": "W019",
+      "title": "W019 阅读笔记：Fred Kelemen 谈《都灵之马》（Cinema Scope）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W019/01-W019.md",
+          "original_name": "W019.md",
+          "sha256": "52dad849d7a4725683645ff5d1c7b918d0ad1a5f272e50c8eab3b0a541859ceb",
+          "bytes": 1536
+        }
+      ]
+    },
+    {
+      "id": "W020",
+      "title": "W020 阅读笔记：《驴子巴特萨》中的动物性（Senses of Cinema）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only (补读见W038)",
+      "files": [
+        {
+          "path": "sources/W020/01-W020.md",
+          "original_name": "W020.md",
+          "sha256": "24b01a3fd76e2bd9b0cc69d0a35bffd8ec0e20c9702e8173ac735e498d925ffb",
+          "bytes": 1202
+        }
+      ]
+    },
+    {
+      "id": "W021",
+      "title": "W021 阅读笔记：斯皮尔伯格的调度（StudioBinder：《侏罗纪公园》摄影）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W021/01-W021.md",
+          "original_name": "W021.md",
+          "sha256": "406691da744fa1990f0a19d706b5dc5cd44e0767a6a75e51da1885db0b01a91a",
+          "bytes": 967
+        }
+      ]
+    },
+    {
+      "id": "W022",
+      "title": "W022 阅读笔记：卢贝兹基谈《人类之子》车内长镜（Far Out，转述《名利场》访谈）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W022/01-W022.md",
+          "original_name": "W022.md",
+          "sha256": "53b39def6a03da9e56e98c201d56ae7bb80ba2bc080039a32941837740bea4bd",
+          "bytes": 573
+        }
+      ]
+    },
+    {
+      "id": "W023",
+      "title": "W023 阅读笔记：黑泽明的运动构图（Tony Zhou 视频随笔的两篇文字评述）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-secondary-summaries-only",
+      "files": [
+        {
+          "path": "sources/W023/01-W023.md",
+          "original_name": "W023.md",
+          "sha256": "2684bfbef9ef4152f00ec98052beb7a0b3bc3ec7a218da2981e66018c31e6da1",
+          "bytes": 991
+        }
+      ]
+    },
+    {
+      "id": "W024",
+      "title": "W024 阅读笔记：Bruce Block《视觉故事》：对比与相似（书评与读书笔记）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-secondary-summaries-only",
+      "files": [
+        {
+          "path": "sources/W024/01-W024.md",
+          "original_name": "W024.md",
+          "sha256": "faac8e4d464890f2c09b9c58ed4795953c4d51e6d4bf587e7f20beffc7b49255",
+          "bytes": 871
+        }
+      ]
+    },
+    {
+      "id": "W025",
+      "title": "W025 阅读笔记：斯托拉罗访谈（Film Comment，2016 Camerimage）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only (补读见W038)",
+      "files": [
+        {
+          "path": "sources/W025/01-W025.md",
+          "original_name": "W025.md",
+          "sha256": "39f367db873e783de6e44e4e31ef636f0ff54e9da6a4d2d1f139de6febca9350",
+          "bytes": 769
+        }
+      ]
+    },
+    {
+      "id": "W026",
+      "title": "W026 阅读笔记：迪金斯：《刺杀杰西》布光（rogerdeakins.com）与《巴黎评论》对其博客的评述",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W026/01-W026.md",
+          "original_name": "W026.md",
+          "sha256": "43e9ee5bc86f5ecba9968b1651359cbec75b3d7c8c67c80b3e80ad57f600187d",
+          "bytes": 1118
+        }
+      ]
+    },
+    {
+      "id": "W027",
+      "title": "W027 阅读笔记：卢贝兹基谈《荒野猎人》（Screen Daily）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W027/01-W027.md",
+          "original_name": "W027.md",
+          "sha256": "4acbeae4de6ef5a43ec7a7d1616e264412f12d2abef15f7065915281c9921d5d",
+          "bytes": 892
+        }
+      ]
+    },
+    {
+      "id": "W028",
+      "title": "W028 阅读笔记：小津的“枕头镜头”（Schrader，Film Comment；The Cinematograph《东京物语》）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only (补读见W038)",
+      "files": [
+        {
+          "path": "sources/W028/01-W028.md",
+          "original_name": "W028.md",
+          "sha256": "ac08288f9562304b90418c972318342dc30aa670b36c11ce691500fab56d3756",
+          "bytes": 1061
+        }
+      ]
+    },
+    {
+      "id": "W029",
+      "title": "W029 阅读笔记：“希区柯克法则”：画面中物体的大小等于它此刻在故事中的重要性（Gurney Journey）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-27",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W029/01-W029.md",
+          "original_name": "W029.md",
+          "sha256": "3529b7f83e4f92513a49c7c4b9ac834465f39de05843fd5e085bb66eca09f6eb",
+          "bytes": 896
+        }
+      ]
+    },
+    {
+      "id": "F001",
+      "title": "F001 拉片笔记：《战舰波将金号》（1925）敖德萨阶梯",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-28",
+      "reading_status": "viewed-stills-observed",
+      "files": [
+        {
+          "path": "sources/F001/01-F001.md",
+          "original_name": "F001.md",
+          "sha256": "ed8f9860cfdeb057f047c24af9921f283b23600bd213d98c887c3fe6db26c026",
+          "bytes": 2309
+        }
+      ]
+    },
+    {
+      "id": "F002",
+      "title": "F002 拉片笔记：《刺客聂隐娘》（2015）官方片段“Through The Curtains”与《荒野猎人》（2015）官方片段“Escape the Arikara”",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-28",
+      "reading_status": "viewed-stills-observed",
+      "files": [
+        {
+          "path": "sources/F002/01-F002.md",
+          "original_name": "F002.md",
+          "sha256": "15e062bfab216a9502c82e36b002ce3f2f7a0a29b1e6b708682e303145f1e6ad",
+          "bytes": 2073
+        }
+      ]
+    },
+    {
+      "id": "F003",
+      "title": "F003 拉片笔记：《神女》（1934，吴永刚导演，阮玲玉主演）",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-28",
+      "reading_status": "viewed-stills-observed",
+      "files": [
+        {
+          "path": "sources/F003/01-F003.md",
+          "original_name": "F003.md",
+          "sha256": "446183b65601099367435318fcc929b639a8c8c299debd7f0971cb0ee3305c28",
+          "bytes": 1364
+        }
+      ]
+    },
+    {
+      "id": "F004",
+      "title": "F004 拉片笔记：《风滚草》（1925，W. S. 哈特）圈地大奔跑",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-28",
+      "reading_status": "viewed-stills-observed",
+      "files": [
+        {
+          "path": "sources/F004/01-F004.md",
+          "original_name": "F004.md",
+          "sha256": "565475fc3b30cbdec88e179ff6196503c6a7d28d6bcacd3592b74c4ac9be4d09",
+          "bytes": 1463
+        }
+      ]
+    },
+    {
+      "id": "F005",
+      "title": "F005 拉片笔记：《圣女贞德受难记》（1928，德莱叶）审讯",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-28",
+      "reading_status": "viewed-stills-observed",
+      "files": [
+        {
+          "path": "sources/F005/01-F005.md",
+          "original_name": "F005.md",
+          "sha256": "d834dfb739a01370fb79bb96a6f3a7d8fa1df85cbf70c7feeb2388fc1b86fb33",
+          "bytes": 1200
+        }
+      ]
+    },
+    {
+      "id": "F006",
+      "title": "F006 拉片笔记：《日出》（1927，茂瑙）沼泽夜会",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-28",
+      "reading_status": "viewed-stills-observed",
+      "files": [
+        {
+          "path": "sources/F006/01-F006.md",
+          "original_name": "F006.md",
+          "sha256": "eb62289436ef2a7b741149e1c6865728846429edacea9cdbda6ea42d589ac1c8",
+          "bytes": 1222
+        }
+      ]
+    },
+    {
+      "id": "W030",
+      "title": "W030 阅读笔记：Sharman《Moving Pictures》第五章 摄影（开放教材，CC BY-NC-SA）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W030/01-W030.md",
+          "original_name": "W030.md",
+          "sha256": "d9897fa446093737e9be3d720752c48dbd6a041afb22e1584b86737db3b6bf4c",
+          "bytes": 2021
+        }
+      ]
+    },
+    {
+      "id": "W031",
+      "title": "W031 阅读笔记：Sharman《Moving Pictures》第六章 剪辑",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-full-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W031/01-W031.md",
+          "original_name": "W031.md",
+          "sha256": "e3625993735a5c93b3df778cb7438abaf4dd5803f35d83a8df25df6d1e220541",
+          "bytes": 1543
+        }
+      ]
+    },
+    {
+      "id": "W032",
+      "title": "W032 阅读笔记：Sharman《Moving Pictures》第七章 声音、第八章 表演（要点）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-partial-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W032/01-W032.md",
+          "original_name": "W032.md",
+          "sha256": "e3af92a46ef7c54afce285f20bd66617ca89690bf4e16d411484e28139666ff8",
+          "bytes": 1353
+        }
+      ]
+    },
+    {
+      "id": "W033",
+      "title": "W033 阅读笔记：Sharman《Moving Pictures》第三章 场面调度",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-most-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W033/01-W033.md",
+          "original_name": "W033.md",
+          "sha256": "9403dce7731e7c920c65c25c43ca66a62754b2c9fec82dade4e70e1d724bd82d",
+          "bytes": 985
+        }
+      ]
+    },
+    {
+      "id": "W034",
+      "title": "W034 阅读笔记：普多夫金《电影技巧》（1929 英译，Ivor Montagu；公版）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-key-chapters-notes-only",
+      "files": [
+        {
+          "path": "sources/W034/01-W034.md",
+          "original_name": "W034.md",
+          "sha256": "710e9247d59cc92d44e36abe31d9426f88cda86a505a843758bb56013a1f03a6",
+          "bytes": 2403
+        }
+      ]
+    },
+    {
+      "id": "W035",
+      "title": "W035 阅读笔记：Bordwell：强化的连续性（以《街角的商店》与《电子情书》对比）",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-most-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W035/01-W035.md",
+          "original_name": "W035.md",
+          "sha256": "1910bbd4da41aa7b2cc3891e2c4d1fa7dd99befdbf5a01569f3253101e10af7f",
+          "bytes": 1060
+        }
+      ]
+    },
+    {
+      "id": "W036",
+      "title": "W036 阅读笔记：Bordwell：沟口健二——精致画面的秘密",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-most-web-notes-only",
+      "files": [
+        {
+          "path": "sources/W036/01-W036.md",
+          "original_name": "W036.md",
+          "sha256": "87840f18ec3addd2da6f962150cdde769424ffd35b50e8bf4232a6685d969211",
+          "bytes": 1410
+        }
+      ]
+    },
+    {
+      "id": "W037",
+      "title": "W037 阅读笔记：Bordwell：黑泽明《姿三四郎》与轴向剪接",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-relevant-passages-notes-only",
+      "files": [
+        {
+          "path": "sources/W037/01-W037.md",
+          "original_name": "W037.md",
+          "sha256": "5efce7b71e18897e786d8fe1f22e70f39b0a3c335aeed695ddd811b98df4dd78",
+          "bytes": 976
+        }
+      ]
+    },
+    {
+      "id": "W038",
+      "title": "W038 阅读笔记：补读记录：W012/W016/W017/W018/W020/W025/W028 的剩余部分",
+      "kind": "web-reading-notes",
+      "date": "2026-10-28",
+      "reading_status": "read-remaining-passages-notes-only",
+      "files": [
+        {
+          "path": "sources/W038/01-W038.md",
+          "original_name": "W038.md",
+          "sha256": "6b5a4cadf3c69ec781686b7187337299aa41b2ba0b4578b66cd3a0dcdf7105db",
+          "bytes": 2049
+        }
+      ]
     }
   ]
 }

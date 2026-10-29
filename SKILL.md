@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.1.0"
+  version: "2.3.0"
 ---
 
 # 剧本调度与提示词导演
@@ -15,7 +15,7 @@ metadata:
 | --- | --- | --- |
 | 1 定类型与简报 | 叙事短片、品牌广告、电商带货或产品展示；时长、画幅、目标模型、素材 | [开工说明](references/intake.md)；广告类加读[广告参考](references/advertising.md) |
 | 2 定生成方案 | 按“一次生成一个场面”拆分；选一镜到底、同轴正反打、首帧图生视频或首尾帧；核对元素预算 | [生成方案](references/generation-plan.md)、[金标准结构](references/gold-structure.md)第二节 |
-| 3 调度 | 节拍、站位卡（多人或多机位时）、镜头卡（复杂运镜时） | [调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[资产引用与站位](references/assets-and-spatial.md) |
+| 3 调度 | 节拍、视觉进程（全片距离/光/运动怎样推进）、镜头设计七问、站位卡（多人或多机位时）、镜头卡（复杂运镜时） | [镜头语言](references/film-language.md)、[调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[资产引用与站位](references/assets-and-spatial.md) |
 | 4 写提交稿 | 每次生成一个提示词，按金标准结构写；套交付模板 | [金标准结构](references/gold-structure.md)、[交付模板](references/delivery-template.md)、[提示词细则](references/prompt-writing.md) |
 | 5 自检与回看 | 交付前跑检查工具；用户生成后抽帧回看，按验收表定位失败、最小修改、记反馈 | [回看与验收](references/review.md)、[工具](references/tooling.md) |
 
@@ -32,7 +32,7 @@ metadata:
 ## 制作约定
 
 1. **一次生成一个场面（默认）**。换地点、时间跳跃、闪回、第二个事件、新的主要角色开始表演、超过模型单次时长——默认拆成新的一次生成，剪辑里直接切接；保留在一次生成里时用硬切，每部分单独一拍、给足时长。**层叠道具的连续操作（卸鞍、掀垫、露伤这类）必须单独一拍、给足时长**，这是《赤兔之死》第八段唯一出错的地方。**人物接触桌台、椅子等物体时，写死身体与物体的关系**：站在哪一侧、离多远、双脚着地、腰臀和腿在物体外、只有手接触（视频 7 没写，工程师下半身长在了控制台里；视频 13 写了“脚与腰臀都在台体外”，身体完整）。每次生成都重述人物、服装状态、场景和站位。
-2. **描述深度花在元素上**。每一拍写起点状态、触发、按时间顺序的反应链（眼 → 眉 → 唇 → 喉 → 呼吸 → 肩 → 手）、落点；写主光的世界方向；写摄影机这一拍在做什么；声音写成事件。每个提示词不超过[默认设置](defaults.md)里的上限（即梦全能参考模式实测 15000 字符，超限无法提交）；时间线占篇幅的大头。需要短稿时按[金标准结构](references/gold-structure.md)第四节的紧凑写法：先减元素，再删修辞和重复。
+2. **描述深度花在元素上，在上限内尽量写足**（用户 2026-10-27 要求；默认每秒镜头约 300 字符起，见[默认设置](defaults.md)）。每一拍写起点状态、触发、按时间顺序的反应链（眼 → 眉 → 唇 → 喉 → 呼吸 → 肩 → 手）、落点；写主光的世界方向；写摄影机这一拍在做什么；声音写成事件。每个提示词不超过[默认设置](defaults.md)里的上限（即梦全能参考模式实测 15000 字符，超限无法提交）；时间线占篇幅的大头。需要短稿时按[金标准结构](references/gold-structure.md)第四节的紧凑写法：先减元素，再删修辞和重复。
 3. **区分原文事实、导演选择和待核实条件**。导演选择直接写进方案，集中列在交付末尾的“暂定”。参考资料里某部作品的具体做法（固定焦段、只用实景光等）是可选方案，按当前作品取舍。
 4. **调度与提示词共用镜号、时间边界和起终状态**。每句台词在一次生成的正文里只出现一次；前置动作留出时间，不靠“同时”省掉。**生成时长≈台词实际时长＋一个写明的可见反应＋必要动作**，按实测约 5 字/秒估台词，不留空时长（视频 13：22 秒里台词 13 秒说完，后 9 秒定格，白费积分）。开口锚在画面或动作上（“第一帧她已经开口”），一句台词跨切镜时把切点锚在句子里（“说完‘……’、换气时切”）。
 5. **目标模型**：本次指定的优先，其次用[默认设置](defaults.md)；都没有就写模型无关底稿并在小标题标明。目标为 Seedance 2.5 且有 `seedance-2-5-video-director` 时用它的引用写法。
@@ -40,6 +40,8 @@ metadata:
 7. **先读反馈**：开写前运行 `python scripts/learning_store.py feedback`，模型、制作类型或适用范围相同的未合并反馈，作为本次条件写进方案并在“暂定”注明出处；条件不同的不套用。
 8. **局部问题不局部补拍**：原提示词大部分成功时，保留它，只改与失败直接相关的句子，整段重生成。
 9. **场景参考只借结构**：场景图写明只借结构、材质、光色，不沿用它的取景、机位、景别（视频 7 没写，成片跟着变成全景）。要出现在画内屏幕、全息里的参考内容，用首帧图生视频锁住或后期合成，不指望模型自己画进去。
+10. **先设计镜头，再写动作**：每次生成先答[镜头语言](references/film-language.md)第〇节的九问——视点与距离、起始与结束画面、几个构图点、运动的能量、光的来源与变化、哪个声音先到、在全片视觉进程里的位置、哪个物件替这一拍说话、结尾把视线引向哪里——写进【镜头设计】；多次生成的作品再写“剪辑结构”（景别档位轮换、首尾动作与视线衔接、对比与复现母题），时间线每拍写构图三层（前景、主体、背景）。来自 W012—W038 的名作访谈、开放教材与专论（reference），以及 F001—F006 的亲自拉片（《战舰波将金号》《神女》《风滚草》《圣女贞德》《日出》与《刺客聂隐娘》《荒野猎人》官方片段，observed）。
+11. **未遂动作不用完成动词，“不做”写成约束**：想做没做成的动作写“伸向……还差一掌远……缩回、始终没有碰到”；拒食、不动、不拿走写进最关键句和负面约束；道具位置用首帧锁住；时代道具写形制和“不是什么”（《赤兔之死》S01 测试：吴兵拿走了袍子，马吃了草）。
 
 已有短剧项目保留其文件、镜头字段和阶段边界；本技能不新建项目框架。
 
@@ -53,6 +55,7 @@ metadata:
 
 - 原稿文字逐条对照保留；原稿错误列入“原稿修正”。
 - 每次生成都在元素预算内；超出的已拆分，或在“暂定”里写明理由。
-- `python scripts/check_timing.py --delivery 交付稿.md` 通过，警告逐条看（含引用超预算、单次生成内有时间跳跃，以及从反例学到的四项：跨切台词没锚切点、场景参考没限取景、人物接触台桌没写身体关系、参考内容要进画内屏幕）。
+- `python scripts/check_timing.py --delivery 交付稿.md` 通过，警告逐条看（含引用超预算、单次生成内有时间跳跃，以及从反例学到的四项：跨切台词没锚切点、场景参考没限取景、人物接触台桌没写身体关系、参考内容要进画内屏幕；以及 2.2.0 新增的未遂动作用了完成动词、拒绝没写成约束、提示词低于目标密度）。
 - 素材和模型状态真实，生成方式没定时标“待定”。方法编号和分析留在提示词正文之外。
+- 按[默认设置](defaults.md)的交付格式出 Word：`python scripts/md_to_docx.py 交付稿.md`，交给用户 .docx。
 - 交付末尾提醒用户：生成后把成片路径发回来，用于回看。

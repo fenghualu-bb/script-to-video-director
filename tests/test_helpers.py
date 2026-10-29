@@ -291,7 +291,8 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(code, 0, result)
         self.assertNotIn('time_jump_in_generation', {x['code'] for x in result['warnings']})
 
-    DESIGN_CODES = {'cross_cut_line_unanchored', 'scene_ref_framing_unbounded', 'body_object_relation_missing', 'in_display_reference'}
+    DESIGN_CODES = {'cross_cut_line_unanchored', 'scene_ref_framing_unbounded', 'body_object_relation_missing', 'in_display_reference',
+                    'attempt_written_as_completion', 'refusal_not_constrained'}
 
     def design_codes(self, text):
         _, result = self.run_delivery(text)
@@ -315,6 +316,28 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(self.design_codes(room), set())
         seated = '\n'.join(['### S01｜0–8秒｜x', '```text', '▶ 0-8秒 · 争执', '他手掌撑住桌沿，不站起、不逼近她。', '```'])
         self.assertEqual(self.design_codes(seated), set())
+
+    def test_attempt_and_refusal_failures_warn_and_fixes_pass(self):
+        fixtures = ROOT / 'tests' / 'fixtures'
+        self.assertEqual(self.design_codes((fixtures / 'negative_s11test.md').read_text(encoding='utf-8')),
+                         {'attempt_written_as_completion', 'refusal_not_constrained'})
+        fixed = '\n'.join(['### S01｜0–8秒｜x', '```text', '▶ 0-4秒 · 护袍',
+                            '吴兵弯腰把右手伸向袍子，手离袍子还有一掌远时，马头猛地压下来，他把手缩回。手指始终没有碰到袍子，袍子仍在原地。',
+                            '▶ 4-8秒 · 拒食', '槽里满是新草，马忠说：“三天了，草料一口没动。”',
+                            '【负面约束】', '动作：马不进食、嘴不碰草；袍子不被拿起。', '```'])
+        self.assertEqual(self.design_codes(fixed), set())
+
+    def test_prompt_below_target_density_warns(self):
+        text = '\n'.join(['### S01｜0–10秒｜x', '```text', '▶ 0-10秒 · 静', '她站着。', '```'])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'd.md'
+            path.write_text(text, encoding='utf-8')
+            result = self.invoke('check_timing.py', '--delivery', path, '--target', '100')
+            codes = {x['code'] for x in json.loads(result.stdout)['warnings']}
+            self.assertIn('prompt_below_target', codes)
+            result = self.invoke('check_timing.py', '--delivery', path, '--target', '0')
+            codes = {x['code'] for x in json.loads(result.stdout)['warnings']}
+            self.assertNotIn('prompt_below_target', codes)
 
     def test_review_frames_builds_sheet_and_review(self):
         import shutil

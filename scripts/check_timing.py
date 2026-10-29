@@ -164,6 +164,17 @@ CROSS_CUT_LINE = re.compile(r'画外[^。\n]{0,12}?(?:继续|续说)|无缝继�
 CUT_ANCHOR = re.compile(r'(?:说完|说到|念完)[^。\n]{0,40}?切|之后[^。\n]{0,6}切|换气[^。\n]{0,8}切')
 IN_DISPLAY = re.compile(r'映射到|显示在|显示于|显示内|屏幕上显示|屏幕中显示|投影在|播放在|全息[^。\n]{0,8}中央[^。\n]{0,6}显示')
 REF_TOKEN = re.compile(r'\[image\]|@|图\s*\d', re.I)
+# 2026-10-27 "S11 test": "伸右手去抓……手指刚碰到袍角……袍子仍在原地" was rendered as the soldier taking the robe.
+# A completion verb (or "去抓") not negated in its own clause, in a beat whose outcome is "not achieved".
+COMPLETION = re.compile(r'碰到|触到|抓住|抓起|拿起|拿走|握住|扯动|扯起|拉开|夺下|抢到|去(?:抓|拿|取|夺|抢)')
+UNREALIZED = re.compile(r'仍在原地|留在原地|没有(?:碰到|拿到|抓到|拿走|夺)|没能|未能|被逼退|缩回|落空|始终没有')
+CLAUSE = re.compile(r'[，,。；;！!？?\n]')
+NEG_IN_CLAUSE = re.compile(r'不|没|未|无|别|勿')
+# Same test: a refusal (not eating) that was only narrated; the model let the horse eat.
+REFUSAL = re.compile(r'拒食|拒绝进食|不肯吃|不吃|一口没动|不进食')
+NEG_SECTION = re.compile(r'【负面约束】(.*)', re.S)
+REFUSAL_GUARD = re.compile(r'不进食|不吃|嘴不碰|不碰[^。\n]{0,4}草|不嗅|不低头吃|嘴始终不碰')
+TARGET_ROW = re.compile(r'^\|\s*提示词目标密度\s*\|\s*每秒约\s*(\d+)', re.M)
 
 
 def design_warnings(identity, body, duration, dialogue):
@@ -186,7 +197,28 @@ def design_warnings(identity, body, duration, dialogue):
         if IN_DISPLAY.search(sentence) and REF_TOKEN.search(sentence):
             out.append({'shot': identity, 'code': 'in_display_reference', 'text': sentence.strip()[:40]})
             break
+    for _, _, part in (beat_spans(body) or [(0, duration, body)]):
+        if not UNREALIZED.search(part):
+            continue
+        hit = next((m for m in COMPLETION.finditer(part)
+                    if not NEG_IN_CLAUSE.search(CLAUSE.split(part[:m.start()])[-1])), None)
+        if hit:
+            out.append({'shot': identity, 'code': 'attempt_written_as_completion', 'text': hit.group()})
+            break
+    if REFUSAL.search(body):
+        section = NEG_SECTION.search(body)
+        if not (section and REFUSAL_GUARD.search(section.group(1))):
+            out.append({'shot': identity, 'code': 'refusal_not_constrained'})
     return out
+
+
+def default_target():
+    """Characters per second of shot a detailed prompt should reach, from defaults.md; None when unset."""
+    try:
+        m = TARGET_ROW.search(DEFAULTS.read_text(encoding='utf-8'))
+    except OSError:
+        return None
+    return int(m.group(1)) if m else None
 
 
 ASSET_SECTION = re.compile(r'^##\s*素材表\s*$(.*?)(?=^##\s)', re.M | re.S)
@@ -255,7 +287,7 @@ def default_limit():
     return int(m.group(1)) if m else None
 
 
-def parse_delivery(text, limit=None):
+def parse_delivery(text, limit=None, target=None):
     """Turn a delivery document into a timing plan plus structural issues and warnings.
 
     limit caps the characters of each prompt block (everything inside the fence, newlines included).
@@ -277,6 +309,10 @@ def parse_delivery(text, limit=None):
             shot['chars'] = len(body.rstrip('\n'))
             if limit and shot['chars'] > limit:
                 issues.append({'shot': identity, 'code': 'prompt_over_limit', 'chars': shot['chars'], 'limit': limit})
+            if target:
+                want = min(round(target * (end - start)), limit or 10 ** 9)
+                if shot['chars'] < want:
+                    warnings.append({'shot': identity, 'code': 'prompt_below_target', 'chars': shot['chars'], 'target': want})
             lead = LEAD.match(body)
             if lead and abs(float(lead.group(1)) - (end - start)) > EPS:
                 issues.append({'shot': identity, 'code': 'lead_duration',
@@ -319,8 +355,8 @@ def parse_delivery(text, limit=None):
     return {'shots': shots}, issues, warnings
 
 
-def check_delivery(text, total=None, limit=None):
-    plan, issues, warnings = parse_delivery(text, limit)
+def check_delivery(text, total=None, limit=None, target=None):
+    plan, issues, warnings = parse_delivery(text, limit, target)
     if total is not None:
         plan['total_duration'] = total
     result = check(plan)
@@ -330,6 +366,7 @@ def check_delivery(text, total=None, limit=None):
     result['total'] = plan['shots'][-1]['end']
     result['prompt_chars'] = {s['id']: s['chars'] for s in plan['shots'] if 'chars' in s}
     result['limit'] = limit
+    result['target_per_second'] = target
     return result
 
 
@@ -340,11 +377,13 @@ def main():
     source.add_argument('--delivery', type=Path, help='delivery markdown written with the delivery template')
     parser.add_argument('--total', type=float, help='expected total seconds (delivery mode)')
     parser.add_argument('--limit', type=int, help='max characters per prompt block; default from defaults.md, 0 turns it off')
+    parser.add_argument('--target', type=int, help='characters per second a detailed prompt should reach; default from defaults.md, 0 turns it off')
     args = parser.parse_args()
     try:
         if args.delivery:
             limit = default_limit() if args.limit is None else (args.limit or None)
-            result = check_delivery(args.delivery.read_text(encoding='utf-8-sig'), args.total, limit)
+            target = default_target() if args.target is None else (args.target or None)
+            result = check_delivery(args.delivery.read_text(encoding='utf-8-sig'), args.total, limit, target)
         else:
             result = check(json.loads(args.plan.read_text(encoding='utf-8-sig')))
         print(json.dumps(result, ensure_ascii=True))
