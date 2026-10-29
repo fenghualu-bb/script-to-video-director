@@ -1261,6 +1261,21 @@
           "bytes": 8765
         }
       ]
+    },
+    {
+      "id": "F008",
+      "title": "F008 拉片笔记：AI 短片《聊斋·荒诞志：淄水渡》固定块、CUT 卡、失败修正与成片对照（LibTV）",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-29",
+      "reading_status": "read-canvas-text-4-prompts-full-stills-no-audio",
+      "files": [
+        {
+          "path": "sources/F008/01-F008.md",
+          "original_name": "F008.md",
+          "sha256": "2ed2b505a273d8a4c374be016ef3cc62f185709703f0690c1045e1b56543f777",
+          "bytes": 11137
+        }
+      ]
     }
   ]
 }

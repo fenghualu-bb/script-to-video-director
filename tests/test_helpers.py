@@ -317,6 +317,14 @@ class HelperTests(unittest.TestCase):
         seated = '\n'.join(['### S01｜0–8秒｜x', '```text', '▶ 0-8秒 · 争执', '他手掌撑住桌沿，不站起、不逼近她。', '```'])
         self.assertEqual(self.design_codes(seated), set())
 
+    def test_line_split_across_cut_cards_counts_as_anchored(self):
+        text = '\n'.join(['### S01｜0–12秒｜x', '```text', '▶ 0-6秒 · CUT 1 · 说明', '对白：她说：“这个原始人仰望星空，”',
+                          '▶ 6-12秒 · CUT 2 · 听完', '对白：她的画外女声继续说：“符合报警条件。”', '```'])
+        self.assertNotIn('cross_cut_line_unanchored', self.design_codes(text))
+        one_beat = '\n'.join(['### S01｜0–12秒｜x', '```text', '▶ 0-12秒 · 两镜', '切镜后她的画外女声无缝继续。',
+                               '她说：“这个原始人仰望星空，符合报警条件。”', '```'])
+        self.assertIn('cross_cut_line_unanchored', self.design_codes(one_beat))
+
     def test_attempt_and_refusal_failures_warn_and_fixes_pass(self):
         fixtures = ROOT / 'tests' / 'fixtures'
         self.assertEqual(self.design_codes((fixtures / 'negative_s11test.md').read_text(encoding='utf-8')),

@@ -183,7 +183,9 @@ def design_warnings(identity, body, duration, dialogue):
     # Silence alone is not a defect (most gold prompts fill long silences with visible performance);
     # the video 13 failure was a line carried across a cut with no anchor for where the cut falls,
     # so the model finished early and the rest of the shot froze.
-    if dialogue and CROSS_CUT_LINE.search(body) and not CUT_ANCHOR.search(body):
+    # Splitting the line into the beats it is spoken in (F008 CUT cards) anchors the cut as well.
+    split_across_beats = len({line.get('start') for line in dialogue}) > 1
+    if dialogue and CROSS_CUT_LINE.search(body) and not CUT_ANCHOR.search(body) and not split_across_beats:
         spoken = sum(speech_seconds(line['text'], OBSERVED_RATES) for line in dialogue)
         out.append({'shot': identity, 'code': 'cross_cut_line_unanchored', 'spoken': round(spoken, 1),
                     'duration': duration})
