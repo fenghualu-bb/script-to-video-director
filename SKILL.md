@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # 剧本调度与提示词导演
@@ -14,12 +14,12 @@ metadata:
 | 步骤 | 做什么 | 读 |
 | --- | --- | --- |
 | 1 定类型与简报 | 叙事短片、品牌广告、电商带货或产品展示；时长、画幅、目标模型、素材 | [开工说明](references/intake.md)；广告类加读[广告参考](references/advertising.md) |
-| 2 定生成方案 | 按“一次生成一个场面”拆分；选一镜到底、同轴正反打、首帧图生视频或首尾帧；核对元素预算 | [生成方案](references/generation-plan.md)、[金标准结构](references/gold-structure.md)第二节 |
+| 2 定生成方案 | 按“一次生成一个场面”拆分；选一镜到底、同轴正反打、多镜头生成、首帧图生视频或首尾帧；核对元素预算 | [生成方案](references/generation-plan.md)、[金标准结构](references/gold-structure.md)第二节 |
 | 3 调度 | 节拍、视觉进程（全片距离/光/运动怎样推进）、镜头设计七问、站位卡（多人或多机位时）、镜头卡（复杂运镜时） | [镜头语言](references/film-language.md)、[调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[资产引用与站位](references/assets-and-spatial.md) |
 | 4 写提交稿 | 每次生成一个提示词，按金标准结构写；套交付模板 | [金标准结构](references/gold-structure.md)、[交付模板](references/delivery-template.md)、[提示词细则](references/prompt-writing.md) |
 | 5 自检与回看 | 交付前跑检查工具；用户生成后抽帧回看，按验收表定位失败、最小修改、记反馈 | [回看与验收](references/review.md)、[工具](references/tooling.md) |
 
-其他请求：给截图、文档、参考片要学习时按[学习协议](references/learning.md)；设定默认模型、画幅或制作类型时更新[默认设置](defaults.md)并读回。
+其他请求：给截图、文档、参考片要学习时按[学习协议](references/learning.md)；给 AIGC 作品（作品页、成片、提示词）要学镜头、切镜和提示词表达时，按[AIGC 作品拉片](references/aigc-case-study.md)；设定默认模型、画幅或制作类型时更新[默认设置](defaults.md)并读回。
 
 ## 红线
 
