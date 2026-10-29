@@ -1246,6 +1246,21 @@
           "bytes": 2049
         }
       ]
+    },
+    {
+      "id": "F007",
+      "title": "F007 拉片笔记：AI 短剧《共生》成片与 8 次生成提示词对照（LibTV）",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-29",
+      "reading_status": "read-stills-and-prompts-no-audio",
+      "files": [
+        {
+          "path": "sources/F007/01-F007.md",
+          "original_name": "F007.md",
+          "sha256": "6c634098cb166d7f14e4cf9471f10c91d2423b77a22988dc1bc3e7879c31b211",
+          "bytes": 8765
+        }
+      ]
     }
   ]
 }
