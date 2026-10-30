@@ -325,6 +325,15 @@ class HelperTests(unittest.TestCase):
                                '她说：“这个原始人仰望星空，符合报警条件。”', '```'])
         self.assertIn('cross_cut_line_unanchored', self.design_codes(one_beat))
 
+    def test_bridge_insert_heading_and_hands_only_close_up(self):
+        text = '\n'.join(['### B01｜0–4秒｜补镜头', '```text', '▶ 0-4秒 · B01 · 扣下手机',
+                          '18° 视角微距特写，只拍阿岚的右手、手机和桌面。指尖还搭在手机边缘。', '```'])
+        code, result = self.run_delivery(text, '--target', '0')
+        self.assertEqual(result['shots'][0]['id'], 'B01')
+        self.assertNotIn('body_object_relation_missing', {x['code'] for x in result['warnings']})
+        whole = '\n'.join(['### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · 等', '他俯身撑在桌沿。', '```'])
+        self.assertIn('body_object_relation_missing', self.design_codes(whole))
+
     def test_attempt_and_refusal_failures_warn_and_fixes_pass(self):
         fixtures = ROOT / 'tests' / 'fixtures'
         self.assertEqual(self.design_codes((fixtures / 'negative_s11test.md').read_text(encoding='utf-8')),

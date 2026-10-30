@@ -99,7 +99,8 @@ def check(data):
 
 # Delivery markdown follows references/delivery-template.md.
 DASH = r'\s*[–—\-~～]\s*'
-HEADING = re.compile(r'^#{2,4}\s*(S[\w-]*)\s*[｜|]\s*([\d.]+)' + DASH + r'([\d.]+)\s*秒[^\n]*$', re.M)
+# Shot ids start with a capital letter: S01, S04-01B, or B01 for a separately generated bridge insert.
+HEADING = re.compile(r'^#{2,4}\s*([A-Z][\w-]*)\s*[｜|]\s*([\d.]+)' + DASH + r'([\d.]+)\s*秒[^\n]*$', re.M)
 NEXT_HEADING = re.compile(r'^#{1,4}\s', re.M)
 CODE_BLOCK = re.compile(r'```[^\n]*\n(.*?)```', re.S)
 LEAD = re.compile(r'\s*([\d.]+)\s*秒')
@@ -159,6 +160,8 @@ FRAMING_GUARD = re.compile(r'(?:不复制|不继承|不沿用|不照搬|不要�
 FURNITURE = re.compile(r'控制台|台沿|台面|操作台|工作台|桌|吧台|柜台')
 STAND_CONTACT = re.compile(r'站|撑|搭在|俯身|靠近|倚')
 BODY_RELATION = re.compile(r'台体外|桌外|台外|腰臀|双脚(?:着地|踩)|脚踩|离台沿|离桌|不进入台|不跨台|在桌后|在台后|隔着|坐在|坐着|坐于|不站起')
+# A hands-or-props close-up (F009 bridge inserts) shows no body that could merge with the furniture.
+HANDS_ONLY = re.compile(r'只拍[^。\n]{0,16}?(?:手|桌面|物件|道具)|微距')
 # A line carried across a cut as off-screen voice, with no anchor saying where in the sentence the cut falls.
 CROSS_CUT_LINE = re.compile(r'画外[^。\n]{0,12}?(?:继续|续说)|无缝继续|连续覆盖两镜')
 CUT_ANCHOR = re.compile(r'(?:说完|说到|念完)[^。\n]{0,40}?切|之后[^。\n]{0,6}切|换气[^。\n]{0,8}切')
@@ -193,7 +196,7 @@ def design_warnings(identity, body, duration, dialogue):
         if SCENE_REF.search(sentence) and REF_TOKEN.search(sentence) and not FRAMING_GUARD.search(body):
             out.append({'shot': identity, 'code': 'scene_ref_framing_unbounded', 'text': sentence.strip()[:40]})
             break
-    if FURNITURE.search(body) and STAND_CONTACT.search(body) and not BODY_RELATION.search(body):
+    if FURNITURE.search(body) and STAND_CONTACT.search(body) and not BODY_RELATION.search(body) and not HANDS_ONLY.search(body):
         out.append({'shot': identity, 'code': 'body_object_relation_missing'})
     for sentence in re.split(r'[。\n]', body):
         if IN_DISPLAY.search(sentence) and REF_TOKEN.search(sentence):

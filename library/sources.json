@@ -1276,6 +1276,21 @@
           "bytes": 11137
         }
       ]
+    },
+    {
+      "id": "F009",
+      "title": "F009 拉片笔记：AI 短片《长安异闻录·算命》导演说明书式提示词、补镜头与尾帧衔接（LibTV）",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-29",
+      "reading_status": "read-canvas-5-prompts-full-stills-no-audio",
+      "files": [
+        {
+          "path": "sources/F009/01-F009.md",
+          "original_name": "F009.md",
+          "sha256": "36cbb5f4e69088a287f0e727060d904ccdea6840ec11c2f867db18260aba3699",
+          "bytes": 7583
+        }
+      ]
     }
   ]
 }

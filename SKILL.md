@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # 剧本调度与提示词导演
@@ -42,6 +42,7 @@ metadata:
 9. **场景参考只借结构**：场景图写明只借结构、材质、光色，不沿用它的取景、机位、景别（视频 7 没写，成片跟着变成全景）。要出现在画内屏幕、全息里的参考内容，用首帧图生视频锁住或后期合成，不指望模型自己画进去。
 10. **先设计镜头，再写动作**：每次生成先答[镜头语言](references/film-language.md)第〇节的九问——视点与距离、起始与结束画面、几个构图点、运动的能量、光的来源与变化、哪个声音先到、在全片视觉进程里的位置、哪个物件替这一拍说话、结尾把视线引向哪里——写进【镜头设计】；多次生成的作品再写“剪辑结构”（景别档位轮换、首尾动作与视线衔接、对比与复现母题），时间线每拍写构图三层（前景、主体、背景）。来自 W012—W038 的名作访谈、开放教材与专论（reference），以及 F001—F006 的亲自拉片（《战舰波将金号》《神女》《风滚草》《圣女贞德》《日出》与《刺客聂隐娘》《荒野猎人》官方片段，observed）。
 11. **未遂动作不用完成动词，“不做”写成约束**：想做没做成的动作写“伸向……还差一掌远……缩回、始终没有碰到”；拒食、不动、不拿走写进最关键句和负面约束；道具位置用首帧锁住；时代道具写形制和“不是什么”（《赤兔之死》S01 测试：吴兵拿走了袍子，马吃了草）。
+12. **短剧与多段叙事可用多镜头生成**：同一场景一次生成 2—9 个镜头，镜长随戏的强度在 0.5—5 秒之间变化，剪辑时从多次生成里取段——三位外部作者的共同做法（F007—F009，observed；本技能用户的成片还没验证）。写法见[金标准结构](references/gold-structure.md)第六节；两段之间可用尾帧参考或单独生成的补镜头衔接（[生成方案](references/generation-plan.md)）。表演为主的文戏仍首选一镜到底。
 
 已有短剧项目保留其文件、镜头字段和阶段边界；本技能不新建项目框架。
 
