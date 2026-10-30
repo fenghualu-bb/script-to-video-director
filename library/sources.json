@@ -1291,6 +1291,21 @@
           "bytes": 7583
         }
       ]
+    },
+    {
+      "id": "F010",
+      "title": "F010 拉片笔记：AI 短片《黑斑侠-MJ宇宙》动作戏分组写法、深度视频分工与遮挡转场（LibTV）",
+      "kind": "film-viewing-notes",
+      "date": "2026-10-29",
+      "reading_status": "read-canvas-5-prompts-full-stills-no-audio",
+      "files": [
+        {
+          "path": "sources/F010/01-F010.md",
+          "original_name": "F010.md",
+          "sha256": "90a08def3ff6695425334cd388d61d826fe7abcba754ad40992fdb4b5158dd70",
+          "bytes": 5976
+        }
+      ]
     }
   ]
 }
