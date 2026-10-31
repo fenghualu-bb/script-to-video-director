@@ -226,6 +226,37 @@ def default_target():
     return int(m.group(1)) if m else None
 
 
+# The pacing curve (references/story-structure-pacing.md): | 段落 | 时间 | 功能 | 强度 | ... with intensity 1-5.
+PACING_SECTION = re.compile(r'^##\s*节奏曲线\s*$(.*?)(?=^##\s)', re.M | re.S)
+PACING_ROW = re.compile(r'^\|\s*([^|\n]+?)\s*\|\s*([\d.]+)' + DASH + r'([\d.]+)\s*秒\s*\|[^|\n]*\|\s*([1-5])\s*\|', re.M)
+
+
+def check_pacing(text, total):
+    """Warnings for a pacing curve whose shape will not hold attention: flat, peaking early, or trailing on."""
+    section = PACING_SECTION.search(text + '\n## end\n')
+    if not section:
+        return []
+    rows = [(m.group(1), float(m.group(2)), float(m.group(3)), int(m.group(4))) for m in PACING_ROW.finditer(section.group(1))]
+    if len(rows) < 3:
+        return []
+    total = max(total or 0, max(end for _, _, end, _ in rows))
+    levels = [level for *_, level in rows]
+    out = []
+    if max(levels) - min(levels) < 2:
+        out.append({'code': 'pacing_flat', 'levels': levels})
+    peak = max(levels)
+    name, start, end, _ = [row for row in rows if row[3] == peak][-1]
+    if (start + end) / 2 < 0.6 * total:
+        out.append({'code': 'pacing_peak_early', 'segment': name, 'at': end, 'total': total})
+    tail = total - end
+    if tail > max(5.0, 0.2 * total):
+        out.append({'code': 'pacing_tail_long', 'segment': name, 'tail': round(tail, 1), 'total': total})
+    first_name, first_start, first_end, first_level = rows[0]
+    if first_level <= 2 and first_end - first_start > max(10.0, 0.1 * total):
+        out.append({'code': 'pacing_opening_slow', 'segment': first_name, 'seconds': first_end - first_start})
+    return out
+
+
 ASSET_SECTION = re.compile(r'^##\s*素材表\s*$(.*?)(?=^##\s)', re.M | re.S)
 ASSET_ROW = re.compile(r'^\|\s*(@[^|<>]+?)\s*\|(.*)$', re.M)
 # An @ that starts a label, not one inside an e-mail address.
@@ -369,6 +400,7 @@ def check_delivery(text, total=None, limit=None, target=None):
     result['warnings'] = warnings + result['warnings']
     result['ok'] = not result['issues']
     result['total'] = plan['shots'][-1]['end']
+    result['warnings'] += check_pacing(text, result['total'])
     result['prompt_chars'] = {s['id']: s['chars'] for s in plan['shots'] if 'chars' in s}
     result['limit'] = limit
     result['target_per_second'] = target

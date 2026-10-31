@@ -334,6 +334,21 @@ class HelperTests(unittest.TestCase):
         whole = '\n'.join(['### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · 等', '他俯身撑在桌沿。', '```'])
         self.assertIn('body_object_relation_missing', self.design_codes(whole))
 
+    def pacing_codes(self, rows):
+        table = ['## 节奏曲线', '| 段落 | 时间 | 功能 | 强度 | 镜长 | 备注 |', '| --- | --- | --- | --- | --- | --- |']
+        table += [f'| {n} | {a}–{b}秒 | x | {lv} | 2 秒 | |' for n, a, b, lv in rows]
+        text = '\n'.join(table + ['', '### S01｜0–60秒｜x', '```text', '▶ 0-60秒 · 全片', '她走。', '```'])
+        _, result = self.run_delivery(text, '--target', '0')
+        return {x['code'] for x in result['warnings'] if x['code'].startswith('pacing_')}
+
+    def test_pacing_curve_shape(self):
+        good = [('钩子', 0, 4, 3), ('铺垫', 4, 15, 2), ('中点', 15, 30, 4), ('最低点', 30, 42, 2), ('高潮', 42, 55, 5), ('结局', 55, 60, 2)]
+        self.assertEqual(self.pacing_codes(good), set())
+        flat = [('一', 0, 20, 3), ('二', 20, 40, 3), ('三', 40, 60, 4)]
+        self.assertIn('pacing_flat', self.pacing_codes(flat))
+        early = [('开场', 0, 15, 2), ('高潮', 15, 25, 5), ('余下', 25, 60, 2)]
+        self.assertEqual(self.pacing_codes(early), {'pacing_peak_early', 'pacing_tail_long', 'pacing_opening_slow'})
+
     def test_attempt_and_refusal_failures_warn_and_fixes_pass(self):
         fixtures = ROOT / 'tests' / 'fixtures'
         self.assertEqual(self.design_codes((fixtures / 'negative_s11test.md').read_text(encoding='utf-8')),

@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.7.0"
+  version: "2.8.0"
 ---
 
 # 剧本调度与提示词导演
@@ -14,6 +14,7 @@ metadata:
 | 步骤 | 做什么 | 读 |
 | --- | --- | --- |
 | 1 定类型与简报 | 叙事短片、品牌广告、电商带货或产品展示；时长、画幅、目标模型、素材 | [开工说明](references/intake.md)；广告类加读[广告参考](references/advertising.md) |
+| 1.5 剧本与结构诊断 | 一句话与完整行动；激励事件、中点、最低点、高潮、结局的位置；逐场三问；全片节奏曲线。问题列成建议，不擅改原稿 | [剧本、结构与节奏](references/story-structure-pacing.md) |
 | 2 定生成方案 | 按“一次生成一个场面”拆分；选一镜到底、同轴正反打、多镜头生成、首帧图生视频或首尾帧；核对元素预算 | [生成方案](references/generation-plan.md)、[金标准结构](references/gold-structure.md)第二节 |
 | 3 调度 | 节拍、视觉进程（全片距离/光/运动怎样推进）、镜头设计七问、站位卡（多人或多机位时）、镜头卡（复杂运镜时） | [镜头语言](references/film-language.md)、[调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[资产引用与站位](references/assets-and-spatial.md) |
 | 4 写提交稿 | 每次生成一个提示词，按金标准结构写；套交付模板 | [金标准结构](references/gold-structure.md)、[交付模板](references/delivery-template.md)、[提示词细则](references/prompt-writing.md) |
@@ -43,6 +44,7 @@ metadata:
 10. **先设计镜头，再写动作**：每次生成先答[镜头语言](references/film-language.md)第〇节的九问——视点与距离、起始与结束画面、几个构图点、运动的能量、光的来源与变化、哪个声音先到、在全片视觉进程里的位置、哪个物件替这一拍说话、结尾把视线引向哪里——写进【镜头设计】；多次生成的作品再写“剪辑结构”（景别档位轮换、首尾动作与视线衔接、对比与复现母题），时间线每拍写构图三层（前景、主体、背景）。来自 W012—W038 的名作访谈、开放教材与专论（reference），以及 F001—F006 的亲自拉片（《战舰波将金号》《神女》《风滚草》《圣女贞德》《日出》与《刺客聂隐娘》《荒野猎人》官方片段，observed）。
 11. **未遂动作不用完成动词，“不做”写成约束**：想做没做成的动作写“伸向……还差一掌远……缩回、始终没有碰到”；拒食、不动、不拿走写进最关键句和负面约束；道具位置用首帧锁住；时代道具写形制和“不是什么”（《赤兔之死》S01 测试：吴兵拿走了袍子，马吃了草）。
 12. **短剧与多段叙事可用多镜头生成**：同一场景一次生成 2—9 个镜头，镜长随戏的强度在 0.5—5 秒之间变化，剪辑时从多次生成里取段——四位外部作者的共同做法（F007—F010，observed；本技能用户的成片还没验证）。写法见[金标准结构](references/gold-structure.md)第六节；两段之间可用尾帧参考或单独生成的补镜头衔接（[生成方案](references/generation-plan.md)）。表演为主的文戏仍首选一镜到底。
+13. **结构与节奏先于镜头**：叙事类交付先写“剧本与结构诊断”和“节奏曲线”：每一场要答得上“谁想要什么、得不到会怎样、为什么是现在”；开头有钩子，最高强度在后 1/4，高潮后迅速收束；多次生成之间用钩子、悬置的因或期限向前拉；能让观众先知道危险，就不要只靠惊吓。剧本层面的问题列成建议，用户同意再改原稿。见[剧本、结构与节奏](references/story-structure-pacing.md)。
 
 已有短剧项目保留其文件、镜头字段和阶段边界；本技能不新建项目框架。
 
