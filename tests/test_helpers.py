@@ -363,6 +363,15 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(fields, [{'shot': 'S01', 'code': 'beat_fields_missing', 'beat': [3.0, 6.0], 'fields': ['镜头运动']}])
         self.assertNotIn('framework_core_missing', {x['code'] for x in result['warnings']})
 
+    def test_reference_budget_counts_mixed_labels_and_relaxes_for_ads(self):
+        refs = ' '.join(f'{{{{Mixed {i}}}}} 职责{i}。' for i in range(1, 9))
+        body = ['### S01｜0–6秒｜x', '```text', refs, '▶ 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
+        _, result = self.run_delivery('\n'.join(body), '--target', '0')
+        over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
+        self.assertEqual((over[0]['count'], over[0]['budget']), (8, 4))
+        _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：电商带货　时长：6秒', ''] + body), '--target', '0')
+        self.assertNotIn('refs_over_budget', {x['code'] for x in result['warnings']})
+
     def test_refusal_guard_reads_framework_heading(self):
         text = '\n'.join(['### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · 拒食', '马一口没动。', '【负面约束与验收】马不进食、嘴不碰草。', '```'])
         self.assertNotIn('refusal_not_constrained', self.design_codes(text))

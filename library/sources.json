@@ -1456,6 +1456,21 @@
           "bytes": 7686
         }
       ]
+    },
+    {
+      "id": "F012",
+      "title": "F012 拉片笔记：《米家·智能洗衣机》电商广告TVC案例（脚本三栏、参考职责、按场生成、动静反差与微观可视化）",
+      "kind": "film-viewing-notes",
+      "date": "2026-11-03",
+      "reading_status": "read-canvas-texts-5-prompts-stills-no-audio",
+      "files": [
+        {
+          "path": "sources/F012/01-F012.md",
+          "original_name": "F012.md",
+          "sha256": "351ae229a27af3bba2832916a99bce21b2b642999d08a7070766c3e5c1cab9e7",
+          "bytes": 7482
+        }
+      ]
     }
   ]
 }

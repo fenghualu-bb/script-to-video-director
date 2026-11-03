@@ -107,9 +107,12 @@ LEAD = re.compile(r'\s*([\d.]+)\s*秒')
 # A beat marker: inline "0—3秒：…" or a gold-structure header "▶ 0-3秒 · 标题" / "【0—1秒｜标题】";
 # the beat's text runs until the next marker.
 BEAT = re.compile(r'^[ \t]*(?:▶\s*|【\s*)?([\d.]+)' + DASH + r'([\d.]+)\s*秒[ \t]*(?:[：:·｜|】]|$)', re.M)
-REF_LABEL = re.compile(r'@\s*(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@[A-Za-z][A-Za-z0-9_\-]*|@[㐀-鿿][㐀-鿿A-Za-z0-9_]*', re.I)
+REF_LABEL = re.compile(r'@\s*(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@[A-Za-z][A-Za-z0-9_\-]*|@[㐀-鿿][㐀-鿿A-Za-z0-9_]*|\{\{\s*Mixed\s*\d+\s*\}\}', re.I)
 TIME_JUMP = re.compile(r'闪回|回忆中|多年后|数年后|几年后|一年后|几天后|次日|第二天|时间跳跃|时间省略|切回现在|与此同时')
 REF_BUDGET = 4
+# Product ads lock a product from several views and states (F012 used 10-21 references per generation).
+REF_BUDGET_AD = 21
+AD_TYPE = re.compile(r'类型[：:][^\n]*(?:广告|电商|带货|产品|TVC)', re.I)
 DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
 LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
@@ -390,8 +393,9 @@ def parse_delivery(text, limit=None, target=None):
             first = BEAT.search(body)
             dialogue += speech_lines(body[:first.start()] if first else body)
             refs = {re.sub(r'\s+', '', r).lower() for r in REF_LABEL.findall(body)}
-            if len(refs) > REF_BUDGET:
-                warnings.append({'shot': identity, 'code': 'refs_over_budget', 'count': len(refs), 'budget': REF_BUDGET})
+            budget = REF_BUDGET_AD if AD_TYPE.search(text) else REF_BUDGET
+            if len(refs) > budget:
+                warnings.append({'shot': identity, 'code': 'refs_over_budget', 'count': len(refs), 'budget': budget})
             # "不加闪回" is a constraint, not a jump: skip matches negated earlier in the same clause.
             jump = next((j for j in TIME_JUMP.finditer(body)
                          if not NEGATION.search(CLAUSE_SPLIT.split(body[:j.start()])[-1])), None)
