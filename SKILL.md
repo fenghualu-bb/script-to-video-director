@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.8.0"
+  version: "2.9.0"
 ---
 
 # 剧本调度与提示词导演
@@ -17,7 +17,7 @@ metadata:
 | 1.5 剧本与结构诊断 | 一句话与完整行动；激励事件、中点、最低点、高潮、结局的位置；逐场三问；全片节奏曲线。问题列成建议，不擅改原稿 | [剧本、结构与节奏](references/story-structure-pacing.md) |
 | 2 定生成方案 | 按“一次生成一个场面”拆分；选一镜到底、同轴正反打、多镜头生成、首帧图生视频或首尾帧；核对元素预算 | [生成方案](references/generation-plan.md)、[金标准结构](references/gold-structure.md)第二节 |
 | 3 调度 | 节拍、视觉进程（全片距离/光/运动怎样推进）、镜头设计七问、站位卡（多人或多机位时）、镜头卡（复杂运镜时） | [镜头语言](references/film-language.md)、[调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[资产引用与站位](references/assets-and-spatial.md) |
-| 4 写提交稿 | 每次生成一个提示词，按金标准结构写；套交付模板 | [金标准结构](references/gold-structure.md)、[交付模板](references/delivery-template.md)、[提示词细则](references/prompt-writing.md) |
+| 4 写提交稿 | 每次生成一个提示词，按提示词框架的十三部分写；套交付模板 | [提示词框架](references/prompt-framework.md)、[金标准结构](references/gold-structure.md)、[交付模板](references/delivery-template.md)、[提示词细则](references/prompt-writing.md) |
 | 5 自检与回看 | 交付前跑检查工具；用户生成后抽帧回看，按验收表定位失败、最小修改、记反馈 | [回看与验收](references/review.md)、[工具](references/tooling.md) |
 
 其他请求：给截图、文档、参考片要学习时按[学习协议](references/learning.md)；给 AIGC 作品（作品页、成片、提示词）要学镜头、切镜和提示词表达时，按[AIGC 作品拉片](references/aigc-case-study.md)；设定默认模型、画幅或制作类型时更新[默认设置](defaults.md)并读回。
@@ -33,7 +33,7 @@ metadata:
 ## 制作约定
 
 1. **一次生成一个场面（默认）**。换地点、时间跳跃、闪回、第二个事件、新的主要角色开始表演、超过模型单次时长——默认拆成新的一次生成，剪辑里直接切接；保留在一次生成里时用硬切，每部分单独一拍、给足时长。**层叠道具的连续操作（卸鞍、掀垫、露伤这类）必须单独一拍、给足时长**，这是《赤兔之死》第八段唯一出错的地方。**人物接触桌台、椅子等物体时，写死身体与物体的关系**：站在哪一侧、离多远、双脚着地、腰臀和腿在物体外、只有手接触（视频 7 没写，工程师下半身长在了控制台里；视频 13 写了“脚与腰臀都在台体外”，身体完整）。每次生成都重述人物、服装状态、场景和站位。
-2. **描述深度花在元素上，在上限内尽量写足**（用户 2026-10-27 要求；默认每秒镜头约 300 字符起，见[默认设置](defaults.md)）。每一拍写起点状态、触发、按时间顺序的反应链（眼 → 眉 → 唇 → 喉 → 呼吸 → 肩 → 手）、落点；写主光的世界方向；写摄影机这一拍在做什么；声音写成事件。每个提示词不超过[默认设置](defaults.md)里的上限（即梦全能参考模式实测 15000 字符，超限无法提交）；时间线占篇幅的大头。需要短稿时按[金标准结构](references/gold-structure.md)第四节的紧凑写法：先减元素，再删修辞和重复。
+2. **按[提示词框架](references/prompt-framework.md)写，描述深度花在元素上，在上限内尽量写足**：必写——生成概述、参考绑定（有素材时）、人物与空间、分镜时间轴（每拍写人物动作、镜头运动、背景）、负面约束与验收；通常要写——摄影参数、视觉方向与色彩、光影、主角表演、声音设计；按需——皮肤与质感、背景与群众、衔接与结尾。（用户 2026-10-27 要求；默认每秒镜头约 300 字符起，见[默认设置](defaults.md)）。每一拍写起点状态、触发、按时间顺序的反应链（眼 → 眉 → 唇 → 喉 → 呼吸 → 肩 → 手）、落点；写主光的世界方向；写摄影机这一拍在做什么；声音写成事件。每个提示词不超过[默认设置](defaults.md)里的上限（即梦全能参考模式实测 15000 字符，超限无法提交）；时间线占篇幅的大头。需要短稿时按[金标准结构](references/gold-structure.md)第四节的紧凑写法：先减元素，再删修辞和重复。
 3. **区分原文事实、导演选择和待核实条件**。导演选择直接写进方案，集中列在交付末尾的“暂定”。参考资料里某部作品的具体做法（固定焦段、只用实景光等）是可选方案，按当前作品取舍。
 4. **调度与提示词共用镜号、时间边界和起终状态**。每句台词在一次生成的正文里只出现一次；前置动作留出时间，不靠“同时”省掉。**生成时长≈台词实际时长＋一个写明的可见反应＋必要动作**，按实测约 5 字/秒估台词，不留空时长（视频 13：22 秒里台词 13 秒说完，后 9 秒定格，白费积分）。开口锚在画面或动作上（“第一帧她已经开口”），一句台词跨切镜时把切点锚在句子里（“说完‘……’、换气时切”）。
 5. **目标模型**：本次指定的优先，其次用[默认设置](defaults.md)；都没有就写模型无关底稿并在小标题标明。目标为 Seedance 2.5 且有 `seedance-2-5-video-director` 时用它的引用写法。

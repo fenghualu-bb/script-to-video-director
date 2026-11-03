@@ -1441,6 +1441,21 @@
           "bytes": 3026
         }
       ]
+    },
+    {
+      "id": "F011",
+      "title": "F011 拉片笔记：视频提示词拆解教程（东京犯罪剧一镜到底；摄影参数、色彩、光影、分镜三栏）",
+      "kind": "film-viewing-notes",
+      "date": "2026-11-03",
+      "reading_status": "watched-stills-transcribed-audio",
+      "files": [
+        {
+          "path": "sources/F011/01-F011.md",
+          "original_name": "F011.md",
+          "sha256": "247b0cccd7a713548092a89cf0a24f4fa958f994278efedd320d570cee199ad8",
+          "bytes": 7686
+        }
+      ]
     }
   ]
 }

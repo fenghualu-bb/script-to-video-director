@@ -349,6 +349,24 @@ class HelperTests(unittest.TestCase):
         early = [('开场', 0, 15, 2), ('高潮', 15, 25, 5), ('余下', 25, 60, 2)]
         self.assertEqual(self.pacing_codes(early), {'pacing_peak_early', 'pacing_tail_long', 'pacing_opening_slow'})
 
+    def test_framework_coverage_and_beat_fields(self):
+        thin = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静', '她低头。', '```'])
+        code, result = self.run_delivery(thin, '--target', '0')
+        core = [x for x in result['warnings'] if x['code'] == 'framework_core_missing']
+        self.assertEqual(core[0]['parts'], ['镜头运动', '人物与空间'])
+        self.assertIn('光影', result['framework_missing']['S01'])
+        framed = '\n'.join(['### S01｜0–6秒｜x', '```text', '【人物与空间】她站在门口右侧，离桌约两米。',
+                            '【分镜时间轴】', '▶ 0-3秒 · 抬眼', '人物动作：她抬眼。', '镜头运动：镜头 C 缓慢推进。',
+                            '▶ 3-6秒 · 转身', '人物动作：她转身。', '【负面约束与验收】不要字幕。', '```'])
+        code, result = self.run_delivery(framed, '--target', '0')
+        fields = [x for x in result['warnings'] if x['code'] == 'beat_fields_missing']
+        self.assertEqual(fields, [{'shot': 'S01', 'code': 'beat_fields_missing', 'beat': [3.0, 6.0], 'fields': ['镜头运动']}])
+        self.assertNotIn('framework_core_missing', {x['code'] for x in result['warnings']})
+
+    def test_refusal_guard_reads_framework_heading(self):
+        text = '\n'.join(['### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · 拒食', '马一口没动。', '【负面约束与验收】马不进食、嘴不碰草。', '```'])
+        self.assertNotIn('refusal_not_constrained', self.design_codes(text))
+
     def test_attempt_and_refusal_failures_warn_and_fixes_pass(self):
         fixtures = ROOT / 'tests' / 'fixtures'
         self.assertEqual(self.design_codes((fixtures / 'negative_s11test.md').read_text(encoding='utf-8')),

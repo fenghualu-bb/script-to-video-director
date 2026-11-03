@@ -170,3 +170,11 @@
 未能读取：Totaro《Art For All 'Time'》（Cloudflare 验证）；McKee《Story》、Field、Snyder、Murch、Pearlman、Truffaut 等版权书的原文（没有合法免费全文，未找盗版）。
 
 提炼为 M47—M51 与[剧本、结构与节奏](../references/story-structure-pacing.md)。
+
+## 2026-11-03 第十三批：提示词拆解教程（F011）
+
+| 来源 | 覆盖 | 证据边界 |
+| --- | --- | --- |
+| F011 | 用户发来的 193 秒本地视频：每 2 秒抽帧通看，文档画面原分辨率逐字读（约 30 张），旁白用本机 whisper medium 转写并与烧录字幕逐句核对。 | 未单独确认背景音乐；视频是合作推广；“修改后更好”没有展示生成结果。 |
+
+提炼为 M52 与[提示词框架](../references/prompt-framework.md)。

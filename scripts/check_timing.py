@@ -175,7 +175,34 @@ CLAUSE = re.compile(r'[，,。；;！!？?\n]')
 NEG_IN_CLAUSE = re.compile(r'不|没|未|无|别|勿')
 # Same test: a refusal (not eating) that was only narrated; the model let the horse eat.
 REFUSAL = re.compile(r'拒食|拒绝进食|不肯吃|不吃|一口没动|不进食')
-NEG_SECTION = re.compile(r'【负面约束】(.*)', re.S)
+NEG_SECTION = re.compile(r'【负面约束[^】]*】(.*)', re.S)
+# references/prompt-framework.md: which parts of the framework a prompt covers, by vocabulary rather than headings,
+# so the gold prompts (which use their own section names) are measured on the same footing.
+FRAMEWORK_LAYERS = {
+    '摄影参数': re.compile(r'\d+\s*mm|焦段|FOV|定焦|快门|光圈|ISO|白平衡|景深|镜头'),
+    '镜头运动': re.compile(r'推进|后拉|跟拍|跟随|环绕|横移|摇|俯仰|手持|稳定器|机位|运镜|摄影机'),
+    '色彩': re.compile(r'色调|色彩|饱和|配色|冷色|暖色|灰蓝|青|调色'),
+    '光影': re.compile(r'主光|光源|光线|逆光|侧光|顶光|漫射|柔光|硬光|阴影'),
+    '声音': re.compile(r'音效|声音|环境声|现场声|对白|台词|BGM|配乐|口型'),
+    '负面约束': re.compile(r'禁止|不要|避免|负面|严禁|不得'),
+    '人物与空间': re.compile(r'左侧|右侧|画左|画右|前景|背景|位于|站在|距离|米'),
+}
+# Present in all 15 gold prompts (measured 2026-11-03); the rest are "usually" parts, reported but not warned.
+FRAMEWORK_CORE = ('镜头运动', '人物与空间')
+BEAT_ACTION, BEAT_CAMERA = re.compile(r'人物动作[：:]'), re.compile(r'镜头运动[：:]|镜头[：:]')
+
+
+def framework_check(identity, body):
+    """Missing framework parts for one prompt, plus warnings for the parts every gold prompt has."""
+    missing = [name for name, pattern in FRAMEWORK_LAYERS.items() if not pattern.search(body)]
+    warnings = [{'shot': identity, 'code': 'framework_core_missing', 'parts': [m for m in missing if m in FRAMEWORK_CORE]}] \
+        if any(m in FRAMEWORK_CORE for m in missing) else []
+    if BEAT_ACTION.search(body):
+        for a, b, part in beat_spans(body):
+            lacking = [name for name, pattern in (('人物动作', BEAT_ACTION), ('镜头运动', BEAT_CAMERA)) if not pattern.search(part)]
+            if lacking:
+                warnings.append({'shot': identity, 'code': 'beat_fields_missing', 'beat': [a, b], 'fields': lacking})
+    return missing, warnings
 REFUSAL_GUARD = re.compile(r'不进食|不吃|嘴不碰|不碰[^。\n]{0,4}草|不嗅|不低头吃|嘴始终不碰')
 TARGET_ROW = re.compile(r'^\|\s*提示词目标密度\s*\|\s*每秒约\s*(\d+)', re.M)
 
@@ -371,6 +398,8 @@ def parse_delivery(text, limit=None, target=None):
             if jump:
                 warnings.append({'shot': identity, 'code': 'time_jump_in_generation', 'text': jump.group()})
             warnings += design_warnings(identity, body, end - start, dialogue)
+            shot['framework_missing'], framework_warnings = framework_check(identity, body)
+            warnings += framework_warnings
             if dialogue:
                 shot['dialogue'] = dialogue
             texts = [line['text'] for line in dialogue]
@@ -402,6 +431,7 @@ def check_delivery(text, total=None, limit=None, target=None):
     result['total'] = plan['shots'][-1]['end']
     result['warnings'] += check_pacing(text, result['total'])
     result['prompt_chars'] = {s['id']: s['chars'] for s in plan['shots'] if 'chars' in s}
+    result['framework_missing'] = {s['id']: s['framework_missing'] for s in plan['shots'] if 'framework_missing' in s}
     result['limit'] = limit
     result['target_per_second'] = target
     return result
