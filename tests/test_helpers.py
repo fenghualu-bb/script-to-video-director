@@ -379,6 +379,8 @@ class HelperTests(unittest.TestCase):
             _, result = self.run_delivery('\n'.join(['## 制作简报', f'类型：{kind}　时长：6秒', ''] + body), '--target', '0')
             cap = [x for x in result['warnings'] if x['code'] == 'refs_over_platform_cap']
             self.assertEqual((cap[0]['count'], cap[0]['cap']), (13, 12))
+            over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
+            self.assertEqual(over[0]['budget'], 12 if kind == '电商带货' else 4)
         twelve = [b.replace(' @Image 13 职责13。', '') for b in body]
         _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：品牌广告　时长：6秒', ''] + twelve), '--target', '0')
         codes = {x['code'] for x in result['warnings']}
@@ -388,6 +390,16 @@ class HelperTests(unittest.TestCase):
         over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
         self.assertEqual(over[0]['budget'], 4)
 
+    def test_platform_cap_counts_images_video_and_audio_but_budget_counts_images(self):
+        mk = '4'
+        refs = ' '.join([f'@Image {i} 职责{i}。' for i in range(1, 5)] + [f'@Video {i} 动作{i}。' for i in range(1, 6)]
+                        + [f'@Audio {i} 音色{i}。' for i in range(1, 5)])
+        body = ['### S01｜0–6秒｜x', '```text', refs, mk + ' 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
+        _, result = self.run_delivery('\n'.join(body), '--target', '0')
+        codes = {x['code']: x for x in result['warnings']}
+        self.assertEqual(codes['refs_over_platform_cap']['count'], 13)
+        self.assertNotIn('refs_over_budget', codes)
+
     def test_mixing_body_sides_with_screen_sides_warns(self):
         mixed = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',
                             '窗在她的左手边，窗在画面右侧边缘。镜头缓慢推进。', '```'])
@@ -396,6 +408,18 @@ class HelperTests(unittest.TestCase):
         screen_only = mixed.replace('窗在她的左手边，', '')
         _, result = self.run_delivery(screen_only, '--target', '0')
         self.assertNotIn('side_reference_mixed', {x['code'] for x in result['warnings']})
+
+    def test_side_check_reads_names_skips_quoted_bans_and_qita(self):
+        def codes(line, brief=()):
+            text = '\n'.join(list(brief) + ['### S01｜0–6秒｜x', '```text', '4 0-6秒 · 静', line + '镜头缓慢推进。', '```'])
+            return {x['code'] for x in self.run_delivery(text, '--target', '0')[1]['warnings']}
+        named = '窗在阿岚左侧，台灯在画面右侧。'
+        self.assertIn('side_reference_mixed', codes(named, ['## 制作简报', '人物：阿岚、小陈', '']))
+        self.assertNotIn('side_reference_mixed', codes(named))
+        self.assertNotIn('side_reference_mixed', codes('其他左侧的座位空着，窗在画面右侧。'))
+        self.assertNotIn('side_reference_mixed', codes('窗在画面右侧。负面约束：不写“她的左手边”这类说法。'))
+        self.assertIn('side_reference_mixed', codes('窗在她身体左侧，门在画框右侧。'))
+        self.assertIn('side_reference_mixed', codes('窗在小陈的右手边，门在镜头左侧。'))
 
     def test_vague_terms_warn_only_when_dense(self):
         vague = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',

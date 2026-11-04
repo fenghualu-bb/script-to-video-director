@@ -1471,6 +1471,21 @@
           "bytes": 7482
         }
       ]
+    },
+    {
+      "id": "H004",
+      "title": "即梦 Seedance 2.5 参考素材上限读取记录（网页端 12 个合计；模型/API 层官方）",
+      "kind": "platform-limits-record",
+      "date": "2026-11-04",
+      "reading_status": "registered-unread",
+      "files": [
+        {
+          "path": "sources/H004/01-H004-READING-RECORD.md",
+          "original_name": "H004-READING-RECORD.md",
+          "sha256": "c7cb86efe5ef7b6ada7d81df48d181d31df918b0e448495386bbbdbe0f036739",
+          "bytes": 1129
+        }
+      ]
     }
   ]
 }
