@@ -145,10 +145,14 @@ def side_mix(text, body):
     for m in NAME_FIELD.finditer(text):
         value = re.sub(r'[（(][^）)]*[）)]', '', m.group(1))
         names += [n for n in re.split(r'[、，,；;/／\s]+', value) if 1 <= len(n) <= 6]
-    person = '(?:' + PERSON_BASE + ''.join('|' + re.escape(n) for n in sorted(set(names), key=len, reverse=True)) + ')'
+    # A single-character name counts only right before 的 ("岚的左侧"), so "树林左侧" with a name 林 stays quiet.
+    alts = [re.escape(n) + ('(?=的)' if len(n) == 1 else '') for n in sorted(set(names), key=len, reverse=True)]
+    person = '(?:' + PERSON_BASE + ''.join('|' + a for a in alts) + ')'
     clean = '。'.join(QUOTED.sub('', c) if NEGATION.search(c) else c for c in CLAUSE_SPLIT.split(body))
     clean = NEG_WRITE.sub('', clean)
-    clean = re.sub(person + r'(?:站|坐|蹲|躺)?在' + person + SIDE_WORDS, '', clean)
+    # Staging between two people ("阿岚在小陈右侧") is removed; "阿岚站在她的左手边" is a body-relative side
+    # and stays, so only forms without 的 and without 手边/手侧 are stripped.
+    clean = re.sub(person + r'(?:站|坐|蹲|躺)?在' + person + r'[左右](?:侧|边)', '', clean)
     hit = re.search(person + SIDE_WORDS + r'|身体[左右]侧', clean)
     screen = SCREEN_SIDE.search(clean)
     return (hit.group(), screen.group()) if hit and screen else None

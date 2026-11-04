@@ -1486,6 +1486,21 @@
           "bytes": 1635
         }
       ]
+    },
+    {
+      "id": "W048",
+      "title": "W048 阅读笔记：需求澄清式提示词工具三例（prompt-builder-v3、interview-me、video-scriptwriting；摘录）",
+      "kind": "web-reading-notes",
+      "date": "2026-11-04",
+      "reading_status": "read-search-excerpts",
+      "files": [
+        {
+          "path": "sources/W048/01-W048.md",
+          "original_name": "W048.md",
+          "sha256": "73ff887bb09fced3b737862121d9bf646a267deb37e071dd21e90af3de34f076",
+          "bytes": 2513
+        }
+      ]
     }
   ]
 }

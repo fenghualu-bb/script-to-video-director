@@ -427,7 +427,33 @@ class HelperTests(unittest.TestCase):
         self.assertNotIn('side_reference_mixed', codes('台灯在桌子的左手边，门在画面右侧。'))
         self.assertNotIn('side_reference_mixed', codes('门在画面右侧。不要写她的左手边。'))
         self.assertIn('side_reference_mixed', codes('窗在画面的右手边，门在她身体左侧。'))
-        self.assertIn('side_reference_mixed', codes('窗在岚左侧，门在画面右侧。', ['## 制作简报', '人物：岚、陈', '']))
+        self.assertIn('side_reference_mixed', codes('窗在岚的左侧，门在画面右侧。', ['## 制作简报', '人物：岚、陈', '']))
+
+    def test_side_check_keeps_body_side_after_zhan_zai(self):
+        def codes(line, brief=()):
+            text = '\n'.join(list(brief) + ['### S01｜0–6秒｜x', '```text', '4 0-6秒 · 静', line + '镜头缓慢推进。', '```'])
+            return {x['code'] for x in self.run_delivery(text, '--target', '0')[1]['warnings']}
+        two = ['## 制作简报', '人物：阿岚、小陈', '']
+        self.assertIn('side_reference_mixed', codes('小陈站在她的左手边，窗在画面右侧。', two))
+        self.assertIn('side_reference_mixed', codes('他站在她的右手边，门在画面左侧。'))
+        self.assertNotIn('side_reference_mixed', codes('小陈站在阿岚右侧，窗在画面左侧。', two))
+
+    def test_clarify_gate_exists_and_is_referenced(self):
+        root = Path(__file__).resolve().parents[1]
+        gate = (root / 'references' / 'clarify-gate.md').read_text(encoding='utf-8')
+        for word in ['复述', '别问了', '未达标', '你定', '预测关']:
+            self.assertIn(word, gate)
+        for page in ['SKILL.md', 'references/intake.md', 'defaults.md']:
+            self.assertIn('clarify-gate.md', (root / page).read_text(encoding='utf-8'))
+
+    def test_single_character_name_needs_de(self):
+        def codes(line, brief=()):
+            text = '\n'.join(list(brief) + ['### S01｜0–6秒｜x', '```text', '4 0-6秒 · 静', line + '镜头缓慢推进。', '```'])
+            return {x['code'] for x in self.run_delivery(text, '--target', '0')[1]['warnings']}
+        brief = ['## 制作简报', '人物：林、陈', '']
+        self.assertNotIn('side_reference_mixed', codes('树林左侧有雾，门在画面右侧。', brief))
+        self.assertNotIn('side_reference_mixed', codes('窗在岚左侧，门在画面右侧。', ['## 制作简报', '人物：岚、陈', '']))
+        self.assertIn('side_reference_mixed', codes('雾在林的左侧，门在画面右侧。', brief))
 
     def test_vague_terms_warn_only_when_dense(self):
         vague = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',
