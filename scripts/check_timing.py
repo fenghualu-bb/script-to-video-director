@@ -183,7 +183,7 @@ NEG_SECTION = re.compile(r'【负面约束[^】]*】(.*)', re.S)
 # so the gold prompts (which use their own section names) are measured on the same footing.
 FRAMEWORK_LAYERS = {
     '摄影参数': re.compile(r'\d+\s*mm|焦段|FOV|定焦|快门|光圈|ISO|白平衡|景深|镜头'),
-    '镜头运动': re.compile(r'推进|后拉|跟拍|跟随|环绕|横移|摇|俯仰|手持|稳定器|机位|运镜|摄影机'),
+    '镜头运动': re.compile(r'推进|推近|拉近|拉远|后拉|跟拍|跟随|环绕|横移|摇|俯仰|上仰|手持|稳定器|机位|运镜|摄影机|镜头运动|固定镜头|镜头保持|镜头固定'),
     '色彩': re.compile(r'色调|色彩|饱和|配色|冷色|暖色|灰蓝|青|调色'),
     '光影': re.compile(r'主光|光源|光线|逆光|侧光|顶光|漫射|柔光|硬光|阴影'),
     '声音': re.compile(r'音效|声音|环境声|现场声|对白|台词|BGM|配乐|口型'),
@@ -195,11 +195,19 @@ FRAMEWORK_CORE = ('镜头运动', '人物与空间')
 BEAT_ACTION, BEAT_CAMERA = re.compile(r'人物动作[：:]'), re.compile(r'镜头运动[：:]|镜头[：:]')
 
 
+# Empty adjectives that name a feeling instead of the light, lens or grain that would produce it (framework 3.5).
+# The 15 gold prompts use at most 4 per prompt and 0.5 per thousand characters (measured 2026-11-03).
+VAGUE = re.compile(r'电影感|电影级|大片感|高级感|质感拉满|震撼|唯美|绝美|极致|顶级|史诗级|超高清|8K|大师级|专业级|氛围感|美轮美奂|惊艳')
+
+
 def framework_check(identity, body):
     """Missing framework parts for one prompt, plus warnings for the parts every gold prompt has."""
     missing = [name for name, pattern in FRAMEWORK_LAYERS.items() if not pattern.search(body)]
     warnings = [{'shot': identity, 'code': 'framework_core_missing', 'parts': [m for m in missing if m in FRAMEWORK_CORE]}] \
         if any(m in FRAMEWORK_CORE for m in missing) else []
+    vague = VAGUE.findall(body)
+    if len(vague) >= 5 and 1000 * len(vague) / max(len(body), 1) > 1.5:
+        warnings.append({'shot': identity, 'code': 'vague_terms', 'count': len(vague), 'terms': sorted(set(vague))})
     if BEAT_ACTION.search(body):
         for a, b, part in beat_spans(body):
             lacking = [name for name, pattern in (('人物动作', BEAT_ACTION), ('镜头运动', BEAT_CAMERA)) if not pattern.search(part)]

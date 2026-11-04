@@ -372,6 +372,16 @@ class HelperTests(unittest.TestCase):
         _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：电商带货　时长：6秒', ''] + body), '--target', '0')
         self.assertNotIn('refs_over_budget', {x['code'] for x in result['warnings']})
 
+    def test_vague_terms_warn_only_when_dense(self):
+        vague = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',
+                           '电影感，高级感，震撼，唯美，顶级大片感。她站在左侧，镜头缓慢推进。', '```'])
+        _, result = self.run_delivery(vague, '--target', '0')
+        hit = [x for x in result['warnings'] if x['code'] == 'vague_terms']
+        self.assertEqual(hit[0]['count'], 6)
+        plain = vague.replace('电影感，高级感，震撼，唯美，顶级大片感。', '台灯从左侧照来，浅景深。')
+        _, result = self.run_delivery(plain, '--target', '0')
+        self.assertNotIn('vague_terms', {x['code'] for x in result['warnings']})
+
     def test_refusal_guard_reads_framework_heading(self):
         text = '\n'.join(['### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · 拒食', '马一口没动。', '【负面约束与验收】马不进食、嘴不碰草。', '```'])
         self.assertNotIn('refusal_not_constrained', self.design_codes(text))
