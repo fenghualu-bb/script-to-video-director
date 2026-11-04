@@ -419,7 +419,15 @@ class HelperTests(unittest.TestCase):
         self.assertNotIn('side_reference_mixed', codes('其他左侧的座位空着，窗在画面右侧。'))
         self.assertNotIn('side_reference_mixed', codes('窗在画面右侧。负面约束：不写“她的左手边”这类说法。'))
         self.assertIn('side_reference_mixed', codes('窗在她身体左侧，门在画框右侧。'))
-        self.assertIn('side_reference_mixed', codes('窗在小陈的右手边，门在镜头左侧。'))
+        self.assertIn('side_reference_mixed', codes('窗在小陈的右手边，门在镜头左侧。', ['## 制作简报', '人物：阿岚、小陈', '']))
+        self.assertNotIn('side_reference_mixed', codes('窗在小陈的右手边，门在镜头左侧。'))
+        two = ['## 制作简报', '人物：阿岚、小陈', '']
+        self.assertNotIn('side_reference_mixed', codes('阿岚在小陈右侧，窗在画面左侧。', two))
+        self.assertNotIn('side_reference_mixed', codes('她在他右侧，门在画面左侧。'))
+        self.assertNotIn('side_reference_mixed', codes('台灯在桌子的左手边，门在画面右侧。'))
+        self.assertNotIn('side_reference_mixed', codes('门在画面右侧。不要写她的左手边。'))
+        self.assertIn('side_reference_mixed', codes('窗在画面的右手边，门在她身体左侧。'))
+        self.assertIn('side_reference_mixed', codes('窗在岚左侧，门在画面右侧。', ['## 制作简报', '人物：岚、陈', '']))
 
     def test_vague_terms_warn_only_when_dense(self):
         vague = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',

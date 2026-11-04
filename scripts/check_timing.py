@@ -127,27 +127,29 @@ AD_TERMS = re.compile(r'广告|电商|带货|产品展示|产品片|主图视频
 # A prompt that mixes body-relative sides ("她的左手边") with screen sides ("画面右侧") gets mirrored
 # at random (feedback 2026-11-03 身体左右与画面左右混用).
 SIDE_WORDS = r'(?:的)?(?:身体)?[左右](?:手边|手侧|侧|边)'
-# '其他' is not a pronoun; '她的左手边/右手边' counts even without a pronoun list.
-BODY_SIDE = re.compile(r'(?:(?<!其)[她他]|人物|主角|女主|男主)' + SIDE_WORDS + r'|身体[左右]侧|的[左右]手边')
-SCREEN_SIDE = re.compile(r'画面[左右]|画框[左右]|镜头[左右]侧|画[左右](?:侧|边|方)')
-# Character names from a brief line such as "人物：阿岚、小陈" also count as body anchors ("阿岚左侧").
+# A body side needs a person before it: a pronoun ('其他' excluded), 人物/主角/女主/男主, or a name from the brief.
+PERSON_BASE = r'(?<!其)[她他]|人物|主角|女主|男主'
+SCREEN_SIDE = re.compile(r'画面的?[左右]|画框[左右]|镜头[左右]侧|画[左右](?:侧|边|方)')
+# Character names from a brief line such as "人物：阿岚、小陈" (single-character names allowed).
 NAME_FIELD = re.compile(r'^[ \t]*(?:人物|角色|出场人物)[：:][ \t]*([^\n]+)$', re.M)
 QUOTED = re.compile(r'[“"「][^”"」\n]*[”"」]')
+NEG_WRITE = re.compile(r'(?:不要写|不写|禁写|别写|禁止写|避免写)[^。；;！!？?\n]*')
 
 
 def side_mix(text, body):
     """(body-side phrase, screen-side phrase) when one prompt uses both frames of reference.
 
-    Quoted text inside negated clauses ("不写“她的左手边”") is ignored."""
+    Ignored: quoted text in negated clauses, phrases after 不要写/不写/禁写, and relations between two
+    people such as "阿岚在小陈右侧" (that is staging, not a body-relative direction)."""
     names = []
     for m in NAME_FIELD.finditer(text):
         value = re.sub(r'[（(][^）)]*[）)]', '', m.group(1))
-        names += [n for n in re.split(r'[、，,；;/／\s]+', value) if 1 < len(n) <= 6]
+        names += [n for n in re.split(r'[、，,；;/／\s]+', value) if 1 <= len(n) <= 6]
+    person = '(?:' + PERSON_BASE + ''.join('|' + re.escape(n) for n in sorted(set(names), key=len, reverse=True)) + ')'
     clean = '。'.join(QUOTED.sub('', c) if NEGATION.search(c) else c for c in CLAUSE_SPLIT.split(body))
-    patterns = [BODY_SIDE]
-    if names:
-        patterns.append(re.compile('(?:' + '|'.join(map(re.escape, names)) + ')' + SIDE_WORDS))
-    hit = next((m for p in patterns for m in [p.search(clean)] if m), None)
+    clean = NEG_WRITE.sub('', clean)
+    clean = re.sub(person + r'(?:站|坐|蹲|躺)?在' + person + SIDE_WORDS, '', clean)
+    hit = re.search(person + SIDE_WORDS + r'|身体[左右]侧', clean)
     screen = SCREEN_SIDE.search(clean)
     return (hit.group(), screen.group()) if hit and screen else None
 
