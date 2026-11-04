@@ -18,7 +18,7 @@ FONT_CANDIDATES = ['C:/Windows/Fonts/msyh.ttc', 'C:/Windows/Fonts/simhei.ttf',
                    '/System/Library/Fonts/PingFang.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']
 # 人体完整 comes first: a body fused into furniture or missing limbs makes the clip unusable
 # regardless of everything else, and it is easy to miss on thumbnails.
-CHECKS = ['人体完整与接地', '身份', '服装道具与归属', '动作与物理', '运镜', '光', '时间', '声音（人听）', '文字']
+CHECKS = ['人体完整与接地', '身份', '服装道具与归属', '动作与物理', '运镜', '光', '时间', '声音（人听）', '文字', '提示词里的验收数']
 
 
 def run(args):

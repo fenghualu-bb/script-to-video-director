@@ -110,9 +110,27 @@ BEAT = re.compile(r'^[ \t]*(?:▶\s*|【\s*)?([\d.]+)' + DASH + r'([\d.]+)\s*秒
 REF_LABEL = re.compile(r'@\s*(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@[A-Za-z][A-Za-z0-9_\-]*|@[㐀-鿿][㐀-鿿A-Za-z0-9_]*|\{\{\s*Mixed\s*\d+\s*\}\}', re.I)
 TIME_JUMP = re.compile(r'闪回|回忆中|多年后|数年后|几年后|一年后|几天后|次日|第二天|时间跳跃|时间省略|切回现在|与此同时')
 REF_BUDGET = 4
-# Product ads lock a product from several views and states (F012 used 10-21 references per generation).
-REF_BUDGET_AD = 21
-AD_TYPE = re.compile(r'类型[：:][^\n]*(?:广告|电商|带货|产品|TVC)', re.I)
+# Platform cap: 即梦 Seedance 2.5 全能参考 accepts at most 12 reference images per generation
+# (user statement 2026-11-01, feedback 2026-11-01-即梦全能参考参考图上限12张; supersedes the H003 snapshot's 30).
+PLATFORM_REF_CAP = 12
+# Product ads lock a product from several views and states (F012 used 10-21); capped by the platform at 12.
+REF_BUDGET_AD = 12
+# Only the type field of 制作简报 decides ad mode, and only its first listed type:
+# "类型：电商带货" is an ad, "类型：叙事短片，含产品露出" is not.
+TYPE_FIELD = re.compile(r'^[ \t]*类型[：:][ \t]*([^\s　|｜]+)', re.M)
+AD_TERMS = re.compile(r'广告|电商|带货|产品展示|产品片|主图视频|TVC', re.I)
+# A prompt that mixes body-relative sides ("她的左手边") with screen sides ("画面右侧") gets mirrored
+# at random (feedback 2026-11-03 身体左右与画面左右混用).
+BODY_SIDE = re.compile(r'(?:她|他|人物|主角|女主|男主)(?:的)?(?:身体)?[左右](?:手边|手侧|侧|边)|身体[左右]侧')
+SCREEN_SIDE = re.compile(r'画面[左右]|画[左右](?:侧|边|方)')
+
+
+def is_ad(text):
+    m = TYPE_FIELD.search(text)
+    if not m:
+        return False
+    first = re.split(r'[，,、/／+＋;；（(]', m.group(1))[0]
+    return bool(AD_TERMS.search(first))
 DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
 LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
@@ -401,9 +419,15 @@ def parse_delivery(text, limit=None, target=None):
             first = BEAT.search(body)
             dialogue += speech_lines(body[:first.start()] if first else body)
             refs = {re.sub(r'\s+', '', r).lower() for r in REF_LABEL.findall(body)}
-            budget = REF_BUDGET_AD if AD_TYPE.search(text) else REF_BUDGET
-            if len(refs) > budget:
+            budget = REF_BUDGET_AD if is_ad(text) else REF_BUDGET
+            if len(refs) > PLATFORM_REF_CAP:
+                warnings.append({'shot': identity, 'code': 'refs_over_platform_cap', 'count': len(refs),
+                                 'cap': PLATFORM_REF_CAP})
+            if len(refs) > budget and budget < PLATFORM_REF_CAP:
                 warnings.append({'shot': identity, 'code': 'refs_over_budget', 'count': len(refs), 'budget': budget})
+            if BODY_SIDE.search(body) and SCREEN_SIDE.search(body):
+                warnings.append({'shot': identity, 'code': 'side_reference_mixed',
+                                 'body': BODY_SIDE.search(body).group(), 'screen': SCREEN_SIDE.search(body).group()})
             # "不加闪回" is a constraint, not a jump: skip matches negated earlier in the same clause.
             jump = next((j for j in TIME_JUMP.finditer(body)
                          if not NEGATION.search(CLAUSE_SPLIT.split(body[:j.start()])[-1])), None)

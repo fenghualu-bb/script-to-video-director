@@ -372,6 +372,31 @@ class HelperTests(unittest.TestCase):
         _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：电商带货　时长：6秒', ''] + body), '--target', '0')
         self.assertNotIn('refs_over_budget', {x['code'] for x in result['warnings']})
 
+    def test_platform_cap_is_12_for_every_type_and_product_mention_is_not_an_ad(self):
+        refs = ' '.join(f'@Image {i} 职责{i}。' for i in range(1, 14))
+        body = ['### S01｜0–6秒｜x', '```text', refs, '▶ 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
+        for kind in ('电商带货', '叙事短片'):
+            _, result = self.run_delivery('\n'.join(['## 制作简报', f'类型：{kind}　时长：6秒', ''] + body), '--target', '0')
+            cap = [x for x in result['warnings'] if x['code'] == 'refs_over_platform_cap']
+            self.assertEqual((cap[0]['count'], cap[0]['cap']), (13, 12))
+        twelve = [b.replace(' @Image 13 职责13。', '') for b in body]
+        _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：品牌广告　时长：6秒', ''] + twelve), '--target', '0')
+        codes = {x['code'] for x in result['warnings']}
+        self.assertNotIn('refs_over_platform_cap', codes)
+        self.assertNotIn('refs_over_budget', codes)
+        _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：叙事短片，含产品露出　时长：6秒', ''] + twelve), '--target', '0')
+        over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
+        self.assertEqual(over[0]['budget'], 4)
+
+    def test_mixing_body_sides_with_screen_sides_warns(self):
+        mixed = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',
+                            '窗在她的左手边，窗在画面右侧边缘。镜头缓慢推进。', '```'])
+        _, result = self.run_delivery(mixed, '--target', '0')
+        self.assertIn('side_reference_mixed', {x['code'] for x in result['warnings']})
+        screen_only = mixed.replace('窗在她的左手边，', '')
+        _, result = self.run_delivery(screen_only, '--target', '0')
+        self.assertNotIn('side_reference_mixed', {x['code'] for x in result['warnings']})
+
     def test_vague_terms_warn_only_when_dense(self):
         vague = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',
                            '电影感，高级感，震撼，唯美，顶级大片感。她站在左侧，镜头缓慢推进。', '```'])
@@ -430,6 +455,7 @@ class HelperTests(unittest.TestCase):
             review = (out / 'review.md').read_text(encoding='utf-8')
             self.assertIn('拍2 2–4秒', review)
             self.assertIn('| 拍 | 人体完整与接地 |', review)
+            self.assertIn('提示词里的验收数 | 结论 |', review)
 
 
 if __name__ == '__main__':
