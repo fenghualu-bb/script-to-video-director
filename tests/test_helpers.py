@@ -446,6 +446,16 @@ class HelperTests(unittest.TestCase):
         for page in ['SKILL.md', 'references/intake.md', 'defaults.md']:
             self.assertIn('clarify-gate.md', (root / page).read_text(encoding='utf-8'))
 
+    def test_clarify_status_line_is_checked(self):
+        body = ['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静', '她坐着。镜头缓慢推进。', '```']
+        def codes(brief):
+            return {x['code'] for x in self.run_delivery('\n'.join(brief + body), '--target', '0')[1]['warnings']}
+        self.assertIn('clarify_status_missing', codes([]))
+        self.assertIn('clarify_unresolved_missing', codes(['门槛状态：未达标', '']))
+        ok = codes(['门槛状态：未达标　未问清：受众、看完留下什么', ''])
+        self.assertFalse({'clarify_status_missing', 'clarify_unresolved_missing'} & ok)
+        self.assertFalse({'clarify_status_missing', 'clarify_unresolved_missing'} & codes(['门槛状态：达标', '']))
+
     def test_single_character_name_needs_de(self):
         def codes(line, brief=()):
             text = '\n'.join(list(brief) + ['### S01｜0–6秒｜x', '```text', '4 0-6秒 · 静', line + '镜头缓慢推进。', '```'])

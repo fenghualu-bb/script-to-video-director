@@ -199,3 +199,5 @@
 | W048 | prompt-builder-v3、interview-me、video-scriptwriting 三处页面的搜索摘录（Researchy 联网搜索）。 | 摘录，未读全文、未归档原文；无成片对照。 |
 
 同日用户在群里发的 37.6 秒视频 SHA-256 为 b0611d22…a8b7c，与 2026-11-03 补记的 F011 录屏是同一文件，不另登记、不重复计数。提炼为[需求澄清门槛](../references/clarify-gate.md)。
+
+2.13.1 补登 W049：少问型三例（square-zero-labs video-prompting、pexo videoagent-director、Prompt Master）的搜索摘录，反面参照；“默认值悄悄替用户做决定”是 Researchy 的观点。另编号而不并入 W048，因为登记脚本不允许改已登记来源的字节。

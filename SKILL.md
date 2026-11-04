@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.13.0"
+  version: "2.13.1"
 ---
 
 # 剧本调度与提示词导演
@@ -14,7 +14,7 @@ metadata:
 | 步骤 | 做什么 | 读 |
 | --- | --- | --- |
 | 1 定类型与简报 | 叙事短片、品牌广告、电商带货或产品展示；时长、画幅、目标模型、素材 | [开工说明](references/intake.md)；广告类加读[广告参考](references/advertising.md) |
-| 1.2 需求澄清门槛 | 从材料抽取已知项；按主题分轮追问意图（每轮不设上限）；复述简报经用户回“对”才达标，未达标不写正式稿 | [需求澄清门槛](references/clarify-gate.md) |
+| 1.2 需求澄清门槛 | 从材料抽取已知项；按主题分轮追问意图（每轮不设上限）；复述简报经用户回“对”才达标，未达标不写正式稿，除非用户说“别问了”（照写，整份标“未达标”） | [需求澄清门槛](references/clarify-gate.md) |
 | 1.5 剧本与结构诊断 | 一句话与完整行动；激励事件、中点、最低点、高潮、结局的位置；逐场三问；全片节奏曲线。问题列成建议，不擅改原稿 | [剧本、结构与节奏](references/story-structure-pacing.md) |
 | 2 定生成方案 | 按“一次生成一个场面”拆分；选一镜到底、同轴正反打、多镜头生成、首帧图生视频或首尾帧；核对元素预算 | [生成方案](references/generation-plan.md)、[金标准结构](references/gold-structure.md)第二节 |
 | 3 调度 | 节拍、视觉进程（全片距离/光/运动怎样推进）、镜头设计九问、站位卡（多人或多机位时）、镜头卡（复杂运镜时） | [镜头语言](references/film-language.md)、[调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[资产引用与站位](references/assets-and-spatial.md) |
@@ -38,7 +38,7 @@ metadata:
 3. **区分原文事实、导演选择和待核实条件**。导演选择直接写进方案，集中列在交付末尾的“暂定”。参考资料里某部作品的具体做法（固定焦段、只用实景光等）是可选方案，按当前作品取舍。
 4. **调度与提示词共用镜号、时间边界和起终状态**。每句台词在一次生成的正文里只出现一次；前置动作留出时间，不靠“同时”省掉。**生成时长≈台词实际时长＋一个写明的可见反应＋必要动作**，按实测约 5 字/秒估台词，不留空时长（视频 13：22 秒里台词 13 秒说完，后 9 秒定格，白费积分）。开口锚在画面或动作上（“第一帧她已经开口”），一句台词跨切镜时把切点锚在句子里（“说完‘……’、换气时切”）。
 5. **目标模型**：本次指定的优先，其次用[默认设置](defaults.md)；都没有就写模型无关底稿并在小标题标明。目标为 Seedance 2.5 且有 `seedance-2-5-video-director` 时用它的引用写法。
-6. **先问清，再写**：动笔前按[需求澄清门槛](references/clarify-gate.md)核实需求——材料里读得到的不问；意图项（用途与平台、受众、看完留下什么、核心事件）必须用户亲口说清，不接受“你定”；用户对不超过 5 行的复述简报明确回“对”才写正式稿，之后用户要全段就一次给全段。导演选择不问。用户说“别问了”就照写，整份标“未达标”并列出未问清的项（hypothesis，2.13.0）。
+6. **先问清，再写**：动笔前按[需求澄清门槛](references/clarify-gate.md)核实需求——材料里读得到的不问；意图项（用途与平台、受众、看完留下什么、核心事件；产品展示/主图视频不卡核心事件，按类型的硬门槛见 clarify-gate）必须用户亲口说清，不接受“你定”；硬门槛全部合格、且用户对不超过 5 行的复述简报明确回“对”才写正式稿；同一项目已确认的意图沿用，只问变化，之后用户要全段就一次给全段。导演选择不问。用户说“别问了”就照写，整份标“未达标”并列出未问清的项（hypothesis，2.13.0）。
 7. **先读反馈**：开写前运行 `python scripts/learning_store.py feedback`，模型、制作类型或适用范围相同的未合并反馈，作为本次条件写进方案并在“暂定”注明出处；条件不同的不套用。
 8. **局部问题不局部补拍**：原提示词大部分成功时，保留它，只改与失败直接相关的句子，整段重生成。失败集中在长生成的后半段、前面几镜已可用时，可从失败镜头前一镜重写一次生成再剪接（[方法卡](library/methods.md) M43）。
 9. **场景参考只借结构**：场景图写明只借结构、材质、光色，不沿用它的取景、机位、景别（视频 7 没写，成片跟着变成全景）。要出现在画内屏幕、全息里的参考内容，用首帧图生视频锁住或后期合成，不指望模型自己画进去。
@@ -60,7 +60,7 @@ metadata:
 
 - 原稿文字逐条对照保留；原稿错误列入“原稿修正”。
 - 每次生成都在元素预算内；超出的已拆分，或在“暂定”里写明理由。
-- `python scripts/check_timing.py --delivery 交付稿.md` 通过，警告逐条看（含引用超预算、单次生成内有时间跳跃，以及从反例学到的四项：跨切台词没锚切点、场景参考没限取景、人物接触台桌没写身体关系、参考内容要进画内屏幕；以及 2.2.0 新增的未遂动作用了完成动词、拒绝没写成约束、提示词低于目标密度；以及 2.12.0 新增的参考图超平台上限 `refs_over_platform_cap`、身体左右与画面左右混用 `side_reference_mixed`）。
+- `python scripts/check_timing.py --delivery 交付稿.md` 通过，警告逐条看（含引用超预算、单次生成内有时间跳跃，以及从反例学到的四项：跨切台词没锚切点、场景参考没限取景、人物接触台桌没写身体关系、参考内容要进画内屏幕；以及 2.2.0 新增的未遂动作用了完成动词、拒绝没写成约束、提示词低于目标密度；以及 2.12.0 新增的参考图超平台上限 `refs_over_platform_cap`、身体左右与画面左右混用 `side_reference_mixed`；以及 2.13.1 新增的门槛状态缺失 `clarify_status_missing`、未达标未列项 `clarify_unresolved_missing`）。
 - 素材和模型状态真实，生成方式没定时标“待定”。方法编号和分析留在提示词正文之外。
 - 按[默认设置](defaults.md)的交付格式出 Word：`python scripts/md_to_docx.py 交付稿.md`，交给用户 .docx。
 - 交付末尾提醒用户：生成后把成片路径发回来，用于回看。

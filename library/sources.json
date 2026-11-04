@@ -1501,6 +1501,21 @@
           "bytes": 2513
         }
       ]
+    },
+    {
+      "id": "W049",
+      "title": "W049 阅读笔记：少问型视频提示词工具三例（square-zero-labs、pexo、Prompt Master；摘录，反面参照）",
+      "kind": "web-reading-notes",
+      "date": "2026-11-04",
+      "reading_status": "read-search-excerpts",
+      "files": [
+        {
+          "path": "sources/W049/01-W049.md",
+          "original_name": "W049.md",
+          "sha256": "b371852122530cc8df24aa8654986aacf32a3ef46e1ceb5d93ccd3de81cd420d",
+          "bytes": 1501
+        }
+      ]
     }
   ]
 }

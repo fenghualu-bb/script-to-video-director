@@ -491,6 +491,21 @@ def parse_delivery(text, limit=None, target=None):
     return {'shots': shots}, issues, warnings
 
 
+CLARIFY_STATUS = re.compile(r'^[ \t]*门槛状态[：:][ \t]*(.*)$', re.M)
+CLARIFY_UNRESOLVED = re.compile(r'未问清[：:][ \t]*([^\s（(]\S*)')
+
+
+def check_clarify(text):
+    """Delivery must state the clarify-gate result (references/clarify-gate.md)."""
+    m = CLARIFY_STATUS.search(text)
+    if not m:
+        return [{'code': 'clarify_status_missing'}]
+    value = m.group(1)
+    if '未达标' in value and not CLARIFY_UNRESOLVED.search(value):
+        return [{'code': 'clarify_unresolved_missing', 'status': value.strip()}]
+    return []
+
+
 def check_delivery(text, total=None, limit=None, target=None):
     plan, issues, warnings = parse_delivery(text, limit, target)
     if total is not None:
@@ -501,6 +516,7 @@ def check_delivery(text, total=None, limit=None, target=None):
     result['ok'] = not result['issues']
     result['total'] = plan['shots'][-1]['end']
     result['warnings'] += check_pacing(text, result['total'])
+    result['warnings'] += check_clarify(text)
     result['prompt_chars'] = {s['id']: s['chars'] for s in plan['shots'] if 'chars' in s}
     result['framework_missing'] = {s['id']: s['framework_missing'] for s in plan['shots'] if 'framework_missing' in s}
     result['limit'] = limit
