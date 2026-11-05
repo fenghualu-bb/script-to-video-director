@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.13.1"
+  version: "2.13.2"
 ---
 
 # 剧本调度与提示词导演
@@ -14,7 +14,7 @@ metadata:
 | 步骤 | 做什么 | 读 |
 | --- | --- | --- |
 | 1 定类型与简报 | 叙事短片、品牌广告、电商带货或产品展示；时长、画幅、目标模型、素材 | [开工说明](references/intake.md)；广告类加读[广告参考](references/advertising.md) |
-| 1.2 需求澄清门槛 | 从材料抽取已知项；按主题分轮追问意图（每轮不设上限）；复述简报经用户回“对”才达标，未达标不写正式稿，除非用户说“别问了”（照写，整份标“未达标”） | [需求澄清门槛](references/clarify-gate.md) |
+| 1.2 需求澄清门槛 | 从材料抽取已知项；按主题分轮追问意图（每轮不设上限）；硬门槛全部合格、且复述简报经用户回“对”才达标，未达标不写正式稿，除非用户说“别问了”（照写，整份标“未达标”） | [需求澄清门槛](references/clarify-gate.md) |
 | 1.5 剧本与结构诊断 | 一句话与完整行动；激励事件、中点、最低点、高潮、结局的位置；逐场三问；全片节奏曲线。问题列成建议，不擅改原稿 | [剧本、结构与节奏](references/story-structure-pacing.md) |
 | 2 定生成方案 | 按“一次生成一个场面”拆分；选一镜到底、同轴正反打、多镜头生成、首帧图生视频或首尾帧；核对元素预算 | [生成方案](references/generation-plan.md)、[金标准结构](references/gold-structure.md)第二节 |
 | 3 调度 | 节拍、视觉进程（全片距离/光/运动怎样推进）、镜头设计九问、站位卡（多人或多机位时）、镜头卡（复杂运镜时） | [镜头语言](references/film-language.md)、[调度](references/directing.md)、[摄影与运镜](references/cinematography.md)、[资产引用与站位](references/assets-and-spatial.md) |
