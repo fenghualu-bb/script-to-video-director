@@ -153,6 +153,9 @@ def side_mix(text, body):
     # Staging between two people ("阿岚在小陈右侧") is removed; "阿岚站在她的左手边" is a body-relative side
     # and stays, so only forms without 的 and without 手边/手侧 are stripped.
     clean = re.sub(person + r'(?:站|坐|蹲|躺)?在' + person + r'[左右](?:侧|边)', '', clean)
+    # An explicit conversion ("她的左手边，也就是画面右侧") states one frame in terms of the other, as the
+    # official Seedance 2.5 writing guide does; it is not a mixed frame of reference (2.14.0).
+    clean = re.sub(person + SIDE_WORDS + r'[^。；;\n]{0,8}?(?:也就是|也即|即)[^。；;\n]{0,6}?(?:' + SCREEN_SIDE.pattern + ')', '', clean)
     hit = re.search(person + SIDE_WORDS + r'|身体[左右]侧', clean)
     screen = SCREEN_SIDE.search(clean)
     return (hit.group(), screen.group()) if hit and screen else None

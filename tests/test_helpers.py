@@ -438,6 +438,14 @@ class HelperTests(unittest.TestCase):
         self.assertIn('side_reference_mixed', codes('他站在她的右手边，门在画面左侧。'))
         self.assertNotIn('side_reference_mixed', codes('小陈站在阿岚右侧，窗在画面左侧。', two))
 
+    def test_side_check_allows_explicit_conversion(self):
+        def codes(line):
+            text = '\n'.join(['### S01｜0–6秒｜x', '```text', '4 0-6秒 · 静', line + '镜头缓慢推进。', '```'])
+            return {x['code'] for x in self.run_delivery(text, '--target', '0')[1]['warnings']}
+        self.assertNotIn('side_reference_mixed', codes('样本盒在她的右手边，也就是画面左侧。'))
+        self.assertIn('side_reference_mixed', codes('样本盒在她的右手边，门在画面左侧。'))
+        self.assertIn('side_reference_mixed', codes('样本盒在她的右手边，也就是画面左侧；窗在她的左手边，门在画面右侧。'))
+
     def test_clarify_gate_exists_and_is_referenced(self):
         root = Path(__file__).resolve().parents[1]
         gate = (root / 'references' / 'clarify-gate.md').read_text(encoding='utf-8')

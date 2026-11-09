@@ -1516,6 +1516,111 @@
           "bytes": 1501
         }
       ]
+    },
+    {
+      "id": "W050",
+      "title": "W050 阅读笔记：火山方舟 Seedance 2.5 官方文档（提示词指南、教程、视频生成教程、创建任务 API、模型卡）",
+      "kind": "official-docs-notes",
+      "date": "2026-11-08",
+      "reading_status": "read-full",
+      "files": [
+        {
+          "path": "sources/W050/01-W050.md",
+          "original_name": "W050.md",
+          "sha256": "efbc616a6402d6923ad12cbec77ed3ac92f9d420fa5be2af5f191a14bab532ed",
+          "bytes": 13426
+        }
+      ]
+    },
+    {
+      "id": "W051",
+      "title": "W051 阅读笔记：火山方舟 Seedance 2.0/1.0 官方文档（2.0 提示词指南与教程、1.0 提示词指南、Seedream 助力生视频、含肖像视频）",
+      "kind": "official-docs-notes",
+      "date": "2026-11-08",
+      "reading_status": "read-full",
+      "files": [
+        {
+          "path": "sources/W051/01-W051.md",
+          "original_name": "W051.md",
+          "sha256": "d828e2cd1651724d1e5e230899006066e135ef9bd5e87e4e7bea12a30f4f1cb8",
+          "bytes": 10173
+        }
+      ]
+    },
+    {
+      "id": "W052",
+      "title": "W052 阅读笔记：官方提示词优化 Skill sd2-pe 0.1.0 与 sd25-pe 0.1.1",
+      "kind": "official-docs-notes",
+      "date": "2026-11-08",
+      "reading_status": "read-full",
+      "files": [
+        {
+          "path": "sources/W052/01-W052.md",
+          "original_name": "W052.md",
+          "sha256": "1ebaf3a0db69031e3e65b5797229d860d38fa588f56ca533f97bcbef8a5d34b4",
+          "bytes": 11073
+        }
+      ]
+    },
+    {
+      "id": "W053",
+      "title": "W053 阅读笔记：飞书《Seedance 2.5 提示词撰写指南》",
+      "kind": "official-docs-notes",
+      "date": "2026-11-08",
+      "reading_status": "read-full",
+      "files": [
+        {
+          "path": "sources/W053/01-W053.md",
+          "original_name": "W053.md",
+          "sha256": "48b34420e047e8c20169988e42bef4c89d266caa50d5057743a083143584b3a8",
+          "bytes": 4909
+        }
+      ]
+    },
+    {
+      "id": "W054",
+      "title": "W054 阅读笔记：飞书《【即梦】Seedance 2.5 使用手册》",
+      "kind": "official-docs-notes",
+      "date": "2026-11-08",
+      "reading_status": "read-full",
+      "files": [
+        {
+          "path": "sources/W054/01-W054.md",
+          "original_name": "W054.md",
+          "sha256": "3d402f510088706d9128ffbd446fdc9cc10af64cc788ad7b82f6d7b6270321ad",
+          "bytes": 9759
+        }
+      ]
+    },
+    {
+      "id": "W055",
+      "title": "W055 阅读笔记：飞书《即梦 Seedance 2.0 使用手册》",
+      "kind": "official-docs-notes",
+      "date": "2026-11-08",
+      "reading_status": "read-full",
+      "files": [
+        {
+          "path": "sources/W055/01-W055.md",
+          "original_name": "W055.md",
+          "sha256": "c2d0d35720fc2968feac9a7cbdd938681d80a3d3d16de3a06b5b0e985a7953cf",
+          "bytes": 2591
+        }
+      ]
+    },
+    {
+      "id": "W056",
+      "title": "W056 阅读笔记：Seed 官方 Seedance 2.5/2.0 发布博客、2.5 项目页与 Seedance 2.0 Model Card",
+      "kind": "official-docs-notes",
+      "date": "2026-11-08",
+      "reading_status": "read-full-blogs-partial-model-card",
+      "files": [
+        {
+          "path": "sources/W056/01-W056.md",
+          "original_name": "W056.md",
+          "sha256": "84bef3aaa2c900f8ec0e645b0b812f2704abb937a1002c31f97511cc5d041f64",
+          "bytes": 4132
+        }
+      ]
     }
   ]
 }
