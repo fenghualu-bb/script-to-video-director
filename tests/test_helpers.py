@@ -372,13 +372,12 @@ class HelperTests(unittest.TestCase):
         _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：电商带货　时长：6秒', ''] + body), '--target', '0')
         self.assertNotIn('refs_over_budget', {x['code'] for x in result['warnings']})
 
-    def test_platform_cap_is_12_for_every_type_and_product_mention_is_not_an_ad(self):
+    def test_ad_budget_is_12_images_and_product_mention_is_not_an_ad(self):
         refs = ' '.join(f'@Image {i} 职责{i}。' for i in range(1, 14))
         body = ['### S01｜0–6秒｜x', '```text', refs, '▶ 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
         for kind in ('电商带货', '叙事短片'):
             _, result = self.run_delivery('\n'.join(['## 制作简报', f'类型：{kind}　时长：6秒', ''] + body), '--target', '0')
-            cap = [x for x in result['warnings'] if x['code'] == 'refs_over_platform_cap']
-            self.assertEqual((cap[0]['count'], cap[0]['cap']), (13, 12))
+            self.assertNotIn('refs_over_platform_cap', {x['code'] for x in result['warnings']})
             over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
             self.assertEqual(over[0]['budget'], 12 if kind == '电商带货' else 4)
         twelve = [b.replace(' @Image 13 职责13。', '') for b in body]
@@ -390,15 +389,22 @@ class HelperTests(unittest.TestCase):
         over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
         self.assertEqual(over[0]['budget'], 4)
 
-    def test_platform_cap_counts_images_video_and_audio_but_budget_counts_images(self):
-        mk = '4'
-        refs = ' '.join([f'@Image {i} 职责{i}。' for i in range(1, 5)] + [f'@Video {i} 动作{i}。' for i in range(1, 6)]
-                        + [f'@Audio {i} 音色{i}。' for i in range(1, 5)])
-        body = ['### S01｜0–6秒｜x', '```text', refs, mk + ' 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
-        _, result = self.run_delivery('\n'.join(body), '--target', '0')
-        codes = {x['code']: x for x in result['warnings']}
-        self.assertEqual(codes['refs_over_platform_cap']['count'], 13)
-        self.assertNotIn('refs_over_budget', codes)
+    def test_platform_cap_is_30_images_10_videos_10_audio_counted_per_type(self):
+        def run(images, videos, audio, kind='电商带货'):
+            refs = ' '.join([f'@Image {i} 职责{i}。' for i in range(1, images + 1)]
+                            + [f'@Video {i} 动作{i}。' for i in range(1, videos + 1)]
+                            + [f'@Audio {i} 音色{i}。' for i in range(1, audio + 1)])
+            body = ['## 制作简报', f'类型：{kind}　时长：6秒', '', '### S01｜0–6秒｜x', '```text', refs,
+                    '▶ 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
+            _, result = self.run_delivery('\n'.join(body), '--target', '0')
+            return result['warnings']
+        # 4 + 5 + 4 = 13 items was over the old "12 in total"; per type it is within the caps.
+        warnings = run(4, 5, 4, '叙事短片')
+        self.assertNotIn('refs_over_platform_cap', {x['code'] for x in warnings})
+        self.assertNotIn('refs_over_budget', {x['code'] for x in warnings})
+        self.assertNotIn('refs_over_platform_cap', {x['code'] for x in run(30, 10, 10)})
+        cap = [(x['kind'], x['count'], x['cap']) for x in run(31, 11, 11) if x['code'] == 'refs_over_platform_cap']
+        self.assertEqual(cap, [('image', 31, 30), ('video', 11, 10), ('audio', 11, 10)])
 
     def test_mixing_body_sides_with_screen_sides_warns(self):
         mixed = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静',

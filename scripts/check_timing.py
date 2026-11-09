@@ -111,12 +111,12 @@ REF_LABEL = re.compile(r'@\s*(?:Image|Video|Audio|图片|视频|音频)\s*\d+|@[
 TIME_JUMP = re.compile(r'闪回|回忆中|多年后|数年后|几年后|一年后|几天后|次日|第二天|时间跳跃|时间省略|切回现在|与此同时')
 REF_BUDGET = 4
 MEDIA_AV = re.compile(r'@(?:video|audio|视频|音频)\d+$')
-# Platform cap: 即梦网页端 Seedance 2.5 全能参考 accepts at most 12 reference items per generation in total
-# (images + videos + audio), source H004
-# (即梦网页端 cap; user statement 2026-11-01, feedback 2026-11-01-即梦全能参考参考图上限12张, tagged 仅转述,
-# not one of the six evidence states in learning.md). The H003 snapshot says 30; we take the smaller value
-# for now, pending a check against the current UI.
-PLATFORM_REF_CAP = 12
+MEDIA_KIND = {'video': re.compile(r'@(?:video|视频)\d+$'), 'audio': re.compile(r'@(?:audio|音频)\d+$')}
+# Platform caps per generation on 即梦网页端 Seedance 2.5 全能参考: 30 images, 10 videos, 10 audio clips, counted
+# per type. Sources: W054 即梦 2.5 manual and W056 Seed blog; the user confirmed the current UI on 2026-11-09.
+# The earlier "12 in total" (H004, 2.12.0-2.14.0) came from the 即梦 Seedance 2.0 manual and is superseded.
+# Named labels (@小美) and {{Mixed N}} count as images.
+PLATFORM_REF_CAPS = {'image': 30, 'video': 10, 'audio': 10}
 # Product ads lock a product from several views and states (F012 used 10-21). The quality budget is 12 because
 # the user decided on 2026-11-04 that every type may go up to 12; it is a separate check from the platform cap.
 REF_BUDGET_AD = 12
@@ -458,9 +458,12 @@ def parse_delivery(text, limit=None, target=None):
             budget = REF_BUDGET_AD if is_ad(text) else REF_BUDGET
             # The quality budget counts images (and unlabelled/Mixed refs); videos and audio count only toward the cap.
             images = {r for r in refs if not MEDIA_AV.match(r)}
-            if len(refs) > PLATFORM_REF_CAP:
-                warnings.append({'shot': identity, 'code': 'refs_over_platform_cap', 'count': len(refs),
-                                 'cap': PLATFORM_REF_CAP})
+            kinds = {'image': len(images)}
+            kinds.update({k: sum(1 for r in refs if p.match(r)) for k, p in MEDIA_KIND.items()})
+            for kind, count in kinds.items():
+                if count > PLATFORM_REF_CAPS[kind]:
+                    warnings.append({'shot': identity, 'code': 'refs_over_platform_cap', 'kind': kind,
+                                     'count': count, 'cap': PLATFORM_REF_CAPS[kind]})
             if len(images) > budget:
                 warnings.append({'shot': identity, 'code': 'refs_over_budget', 'count': len(images), 'budget': budget})
             sides = side_mix(text, body)
