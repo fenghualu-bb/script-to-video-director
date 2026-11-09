@@ -320,13 +320,63 @@ class HelperTests(unittest.TestCase):
 
     def test_delivery_gates_and_acceptance_inside_prompt(self):
         brief = ['## 制作简报', '类型：叙事短片', '门槛状态：达标', '']
+        # Single-shot: 设定台账 may be omitted (2.15.2)
         body = ['### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · a', '她站着。', '【负面约束与验收】验收：出镜不少于 3 秒。', '```']
         code, result = self.run_delivery('\n'.join(brief + body), '--limit', '0', '--soft-budget', '0', '--target', '0')
         self.assertEqual(code, 0, result)
         codes = {x['code'] for x in result['warnings']}
         self.assertIn('acceptance_inside_prompt', codes)
-        for sec in ('设定台账', '可行性评估', '验收清单', '交付一致性'):
-            self.assertIn(sec, {x.get('section') for x in result['warnings'] if x['code'] == 'delivery_section_missing'})
+        missing = {x.get('section') for x in result['warnings'] if x['code'] == 'delivery_section_missing'}
+        self.assertNotIn('设定台账', missing)
+        for sec in ('可行性评估', '验收清单', '交付一致性'):
+            self.assertIn(sec, missing)
+        # Multi-shot still requires 设定台账
+        multi = brief + [
+            '### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · a', '她站着。', '```',
+            '### S02｜4–8秒｜b', '```text', '▶ 0-4秒 · b', '他坐下。', '```',
+        ]
+        code, result = self.run_delivery('\n'.join(multi), '--limit', '0', '--soft-budget', '0', '--target', '0')
+        missing = {x.get('section') for x in result['warnings'] if x['code'] == 'delivery_section_missing'}
+        self.assertIn('设定台账', missing)
+
+    def test_acceptance_inside_prompt_reports_all_and_broad_match(self):
+        brief = ['## 制作简报', '类型：叙事短片', '门槛状态：达标',
+                 '## 设定台账', 'x', '## 可行性评估', 'x', '## 验收清单', 'x', '## 交付一致性', 'x', '']
+        body = [
+            '### S01｜0–4秒｜a', '```text', '▶ 0-4秒 · a', '她站着。',
+            '验收：镜头1第一帧已亮屏，可数。', '```',
+            '### S02｜4–8秒｜b', '```text', '▶ 0-4秒 · b', '他坐下。',
+            '验收项：出镜不少于 2 秒。', '```',
+        ]
+        code, result = self.run_delivery('\n'.join(brief + body), '--limit', '0', '--soft-budget', '0', '--target', '0')
+        self.assertEqual(code, 0, result)
+        hits = [x for x in result['warnings'] if x['code'] == 'acceptance_inside_prompt']
+        self.assertEqual({x['shot'] for x in hits}, {'S01', 'S02'})
+
+    def test_soft_budget_far_below_warns(self):
+        body = '▶ 0-6秒 · 静\n她站着。'
+        text = '\n'.join(['### S01｜0–6秒｜x', '```text', body, '```'])
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '500', '--target', '80')
+        self.assertEqual(code, 0, result)
+        codes = {x['code'] for x in result['warnings']}
+        self.assertIn('prompt_far_below_soft_budget', codes)
+        self.assertNotIn('prompt_below_target', codes)
+
+    def test_soft_exempt_requires_reason(self):
+        body = '▶ 0-6秒 · 静\n' + '她站在门口看向窗外。' * 40
+        text = '\n'.join(['软字数豁免', '### S01｜0–6秒｜x', '```text', body, '```'])
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '50', '--target', '0')
+        self.assertIn('prompt_over_soft_budget', {x['code'] for x in result['warnings']})
+
+    def test_soft_budget_row_reads_full_fence_wording(self):
+        from scripts import check_timing as ct
+        self.assertEqual(ct.default_soft_budget(), 500)
+        self.assertIsNotNone(ct.SOFT_BUDGET_ROW.search(
+            '| 提示词软字数建议 | 代码块全文约 500 汉字（官方建议，非硬上限） | 2026-11-09 |'))
+        self.assertIsNone(ct.SOFT_BUDGET_ROW.search(
+            '| 提示词软字数建议 | 核心正文约 500 汉字（官方建议，非硬上限） | 2026-11-09 |'))
+
+
 
     def test_negated_time_jump_is_not_flagged(self):
         text = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静', '她站着。不加“多年以后”字幕、闪回或回忆中的画面。', '```'])

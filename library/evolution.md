@@ -473,6 +473,27 @@
 **相对 GitHub**：`origin/main`=`a1e9e20`（2.13.2）；未推送链为 a1e9e20→…→eac6a73（2.14.2，4 个）→5e0fd3b（2.15.0）→本提交（2.15.1），ahead 计数以 `git status` 为准。
 
 
+## 2.15.2 — 2026-11-09 — Writing Bot 四项 + 挑刺五项一并提交
+
+**起因**：用户要求把 Writing Bot 审阅遗留与挑刺 5 处并进同一次 2.15.2 提交（本地，不 push）。
+
+**Writing Bot 并入（此前半成品收齐）**：
+- 交付模板：帧率写「不写」（Seedance 固定 24fps）；软字数豁免须写理由；交付一致性列「已豁免镜头」。
+- 镜头语言：样例节「十五」置于「十六、用物件说话」之前。
+- review：章节编号与交叉引用对齐。
+- SKILL：版本 2.15.2；排时长约 5 字/秒 vs `check_timing` 超时检查 4.5 字/秒分写清楚。
+
+**挑刺五项**：
+1. 软预算启用时仍不报 `prompt_below_target`（有意取舍，见 tooling）；另增 `prompt_far_below_soft_budget`（汉字 < 软预算×40%）。
+2. defaults 表格与说明统一为「代码块全文约 500 汉字」；`SOFT_BUDGET_ROW` 与测试同步。
+3. 豁免须 `软字数豁免：<非空理由>`；交付一致性列出已豁免镜头。
+4. `acceptance_inside_prompt` 每个犯规 fence 各报一条；匹配扩至「验收：镜头N / 第一帧已亮屏 / 验收项」等；G1 v04 与 digest 五条画布提示词各实跑一次。
+5. 单场（≤1 个镜号标题）豁免 `delivery_section_missing` 的设定台账（与模板「单场可并入人物与空间」一致）。
+
+**测试**：全量 `tests/test_helpers.py`；新增 far_below / 豁免须理由 / 验收全报 / 软预算行措辞 / 单场台账豁免相关断言。
+
+**相对 GitHub**：在 2.15.1 之上再 ahead 1；不 push，Windows 与 box 经 bundle 同步。
+
 ## 2.0.4 · 2026-10-27 · 交付格式改为 Word
 
 - 用户规定：产出时为 Word 文档。默认设置新增“交付格式：Word 文档（.docx）”；SKILL.md 交付前清单加一步。

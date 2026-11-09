@@ -171,8 +171,8 @@ def is_ad(text):
     return bool(AD_TERMS.search(first))
 DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
 LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
-SOFT_BUDGET_ROW = re.compile(r'^\|\s*提示词软字数建议\s*\|\s*核心正文约\s*(\d+)', re.M)
-SOFT_EXEMPT = re.compile(r'软字数豁免|金标准\s*exemplar|exemplar\s*豁免', re.I)
+SOFT_BUDGET_ROW = re.compile(r'^\|\s*提示词软字数建议\s*\|\s*代码块全文约\s*(\d+)', re.M)
+SOFT_EXEMPT = re.compile(r'软字数豁免[：:]\s*\S+|金标准\s*exemplar|exemplar\s*豁免[：:]\s*\S*', re.I)
 CJK = re.compile(r'[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]')
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
 CLAUSE_SPLIT = re.compile(r'[。；;！!？?\n]')
@@ -459,15 +459,17 @@ def parse_delivery(text, limit=None, target=None, soft_budget=None):
                 issues.append({'shot': identity, 'code': 'prompt_over_limit', 'chars': shot['chars'], 'limit': limit})
             if soft_budget:
                 han = cjk_chars(body)
-                # Soft budget counts CJK ideographs in the whole fence body (everything submitted
-                # to the model), not the timeline alone. Moving 台账/验收 outside the fence shortens
-                # this count; leaving them inside does not.
+                # Soft budget = CJK count of the whole fence body (submitted to the model).
                 exempt = SOFT_EXEMPT.search(text) or SOFT_EXEMPT.search(body)
                 if han > soft_budget and not exempt:
                     warnings.append({'shot': identity, 'code': 'prompt_over_soft_budget',
                                      'han': han, 'soft_budget': soft_budget})
-            # When a soft budget is active, it is the length policy; skip density floor so a
-            # ≤500-han shot of ≥8s is not told to write more (2.15.1).
+                # Soft budget replaces density floor, but still nudge when far below soft budget
+                # (default <40% of soft budget; 2.15.2). Not the same as prompt_below_target.
+                elif not exempt and han < max(1, int(soft_budget * 0.4)):
+                    warnings.append({'shot': identity, 'code': 'prompt_far_below_soft_budget',
+                                     'han': han, 'soft_budget': soft_budget,
+                                     'floor': max(1, int(soft_budget * 0.4))})
             if target and not soft_budget:
                 want = min(round(target * (end - start)), limit or 10 ** 9)
                 if shot['chars'] < want:
@@ -546,27 +548,35 @@ def check_clarify(text):
 def check_delivery_gates(text):
     """Warn when 2.15 delivery gates are missing or acceptance is still inside a fence (hypothesis)."""
     out = []
-    # Only when this looks like a full delivery (has 制作简报), so unit fixtures stay quiet.
     if not re.search(r'^##\s*制作简报', text, re.M):
         return out
+    # Single-shot: only one ### Sxx heading → 设定台账 may be omitted (merged into 人物与空间).
+    shot_heads = list(HEADING.finditer(text))
+    single_shot = len(shot_heads) <= 1
     for name, pat in (
         ('设定台账', r'^##\s*设定台账'),
         ('可行性评估', r'^##\s*可行性评估'),
         ('验收清单', r'^##\s*验收清单'),
         ('交付一致性', r'^##\s*交付一致性'),
     ):
+        if name == '设定台账' and single_shot:
+            continue
         if not re.search(pat, text, re.M):
             out.append({'code': 'delivery_section_missing', 'section': name})
-    # Acceptance still inside a prompt fence
+    # Acceptance still inside a prompt fence — report every fence that matches (2.15.2).
+    # Broaden: 验收：镜头N… / 第一帧已… / 验收项 / 【负面约束与验收】
+    accept_pat = re.compile(
+        r'【负面约束与验收】|【验收[^】]*】|'
+        r'验收[：:].{0,80}?(?:出镜|互动|结尾|秒|镜头\s*\d|第一帧|亮屏|入画|可数)|'
+        r'可数的?验收|验收项[：:]'
+    )
     for m in CODE_BLOCK.finditer(text):
         body = m.group(1)
-        if re.search(r'【负面约束与验收】|验收[：:].{0,40}(?:出镜|互动|结尾|秒)', body):
-            # find nearest shot heading before this block
+        if accept_pat.search(body):
             before = text[:m.start()]
             heads = list(HEADING.finditer(before))
             identity = heads[-1].group(1) if heads else 'PROMPT'
             out.append({'shot': identity, 'code': 'acceptance_inside_prompt'})
-            break
     return out
 
 
