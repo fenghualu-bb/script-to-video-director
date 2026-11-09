@@ -298,6 +298,36 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(code, 0, result)
         self.assertNotIn('prompt_over_soft_budget', {x['code'] for x in result['warnings']})
 
+    def test_soft_budget_suppresses_density_floor(self):
+        # 10s × 80 = 800 density floor; ~450 han is under soft 500 but would be "too thin".
+        body = '▶ 0-10秒 · 试\n' + '她站在画面左侧窗边看门外。' * 35
+        text = '\n'.join(['### S01｜0–10秒｜x', '```text', body, '```'])
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '500', '--target', '80')
+        self.assertEqual(code, 0, result)
+        codes = {x['code'] for x in result['warnings']}
+        self.assertNotIn('prompt_below_target', codes)
+        self.assertNotIn('prompt_over_soft_budget', codes)
+        # Without soft budget, density floor still warns.
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '0', '--target', '80')
+        self.assertIn('prompt_below_target', {x['code'] for x in result['warnings']})
+
+    def test_soft_budget_exempt_marker(self):
+        body = '▶ 0-6秒 · 静\n' + '她站在门口看向窗外。' * 40
+        text = '\n'.join(['软字数豁免：金标准 exemplar', '### S01｜0–6秒｜x', '```text', body, '```'])
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '50', '--target', '0')
+        self.assertEqual(code, 0, result)
+        self.assertNotIn('prompt_over_soft_budget', {x['code'] for x in result['warnings']})
+
+    def test_delivery_gates_and_acceptance_inside_prompt(self):
+        brief = ['## 制作简报', '类型：叙事短片', '门槛状态：达标', '']
+        body = ['### S01｜0–4秒｜x', '```text', '▶ 0-4秒 · a', '她站着。', '【负面约束与验收】验收：出镜不少于 3 秒。', '```']
+        code, result = self.run_delivery('\n'.join(brief + body), '--limit', '0', '--soft-budget', '0', '--target', '0')
+        self.assertEqual(code, 0, result)
+        codes = {x['code'] for x in result['warnings']}
+        self.assertIn('acceptance_inside_prompt', codes)
+        for sec in ('设定台账', '可行性评估', '验收清单', '交付一致性'):
+            self.assertIn(sec, {x.get('section') for x in result['warnings'] if x['code'] == 'delivery_section_missing'})
+
     def test_negated_time_jump_is_not_flagged(self):
         text = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静', '她站着。不加“多年以后”字幕、闪回或回忆中的画面。', '```'])
         code, result = self.run_delivery(text)
@@ -454,6 +484,8 @@ class HelperTests(unittest.TestCase):
             return {x['code'] for x in self.run_delivery(text, '--target', '0')[1]['warnings']}
         two = ['## 制作简报', '人物：阿岚、小陈', '']
         self.assertIn('side_reference_mixed', codes('小陈站在她的左手边，窗在画面右侧。', two))
+        self.assertIn('side_reference_mixed', codes('窗在左手边，门在画面右侧。'))
+        self.assertNotIn('side_reference_mixed', codes('窗在画面左侧，门在画面右侧。'))
         self.assertIn('side_reference_mixed', codes('他站在她的右手边，门在画面左侧。'))
         self.assertNotIn('side_reference_mixed', codes('小陈站在阿岚右侧，窗在画面左侧。', two))
 
@@ -521,10 +553,11 @@ class HelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'd.md'
             path.write_text(text, encoding='utf-8')
-            result = self.invoke('check_timing.py', '--delivery', path, '--target', '100')
+            # Soft budget off so density floor is the length policy under test (2.15.1).
+            result = self.invoke('check_timing.py', '--delivery', path, '--target', '100', '--soft-budget', '0')
             codes = {x['code'] for x in json.loads(result.stdout)['warnings']}
             self.assertIn('prompt_below_target', codes)
-            result = self.invoke('check_timing.py', '--delivery', path, '--target', '0')
+            result = self.invoke('check_timing.py', '--delivery', path, '--target', '0', '--soft-budget', '0')
             codes = {x['code'] for x in json.loads(result.stdout)['warnings']}
             self.assertNotIn('prompt_below_target', codes)
 

@@ -157,7 +157,8 @@ def side_mix(text, body):
     # An explicit conversion ("她的左手边，也就是画面右侧") states one frame in terms of the other, as the
     # official Seedance 2.5 writing guide does; it is not a mixed frame of reference (2.14.0).
     clean = re.sub(person + SIDE_WORDS + r'[^。；;\n]{0,8}?(?:也就是|也即|即)[^。；;\n]{0,6}?(?:' + SCREEN_SIDE.pattern + ')', '', clean)
-    hit = re.search(person + SIDE_WORDS + r'|身体[左右]侧', clean)
+    # Also catch "窗在左手边" / "门在右手边" (no 她的/的 prefix). 画面左手边 is screen, not body.
+    hit = re.search(person + SIDE_WORDS + r'|身体[左右]侧|(?<!画面)在[左右]手边|(?<!画面)在[左右]手侧', clean)
     screen = SCREEN_SIDE.search(clean)
     return (hit.group(), screen.group()) if hit and screen else None
 
@@ -171,6 +172,7 @@ def is_ad(text):
 DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
 LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
 SOFT_BUDGET_ROW = re.compile(r'^\|\s*提示词软字数建议\s*\|\s*核心正文约\s*(\d+)', re.M)
+SOFT_EXEMPT = re.compile(r'软字数豁免|金标准\s*exemplar|exemplar\s*豁免', re.I)
 CJK = re.compile(r'[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]')
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
 CLAUSE_SPLIT = re.compile(r'[。；;！!？?\n]')
@@ -457,10 +459,16 @@ def parse_delivery(text, limit=None, target=None, soft_budget=None):
                 issues.append({'shot': identity, 'code': 'prompt_over_limit', 'chars': shot['chars'], 'limit': limit})
             if soft_budget:
                 han = cjk_chars(body)
-                if han > soft_budget:
+                # Soft budget counts CJK ideographs in the whole fence body (everything submitted
+                # to the model), not the timeline alone. Moving 台账/验收 outside the fence shortens
+                # this count; leaving them inside does not.
+                exempt = SOFT_EXEMPT.search(text) or SOFT_EXEMPT.search(body)
+                if han > soft_budget and not exempt:
                     warnings.append({'shot': identity, 'code': 'prompt_over_soft_budget',
                                      'han': han, 'soft_budget': soft_budget})
-            if target:
+            # When a soft budget is active, it is the length policy; skip density floor so a
+            # ≤500-han shot of ≥8s is not told to write more (2.15.1).
+            if target and not soft_budget:
                 want = min(round(target * (end - start)), limit or 10 ** 9)
                 if shot['chars'] < want:
                     warnings.append({'shot': identity, 'code': 'prompt_below_target', 'chars': shot['chars'], 'target': want})
@@ -535,6 +543,33 @@ def check_clarify(text):
     return []
 
 
+def check_delivery_gates(text):
+    """Warn when 2.15 delivery gates are missing or acceptance is still inside a fence (hypothesis)."""
+    out = []
+    # Only when this looks like a full delivery (has 制作简报), so unit fixtures stay quiet.
+    if not re.search(r'^##\s*制作简报', text, re.M):
+        return out
+    for name, pat in (
+        ('设定台账', r'^##\s*设定台账'),
+        ('可行性评估', r'^##\s*可行性评估'),
+        ('验收清单', r'^##\s*验收清单'),
+        ('交付一致性', r'^##\s*交付一致性'),
+    ):
+        if not re.search(pat, text, re.M):
+            out.append({'code': 'delivery_section_missing', 'section': name})
+    # Acceptance still inside a prompt fence
+    for m in CODE_BLOCK.finditer(text):
+        body = m.group(1)
+        if re.search(r'【负面约束与验收】|验收[：:].{0,40}(?:出镜|互动|结尾|秒)', body):
+            # find nearest shot heading before this block
+            before = text[:m.start()]
+            heads = list(HEADING.finditer(before))
+            identity = heads[-1].group(1) if heads else 'PROMPT'
+            out.append({'shot': identity, 'code': 'acceptance_inside_prompt'})
+            break
+    return out
+
+
 def check_delivery(text, total=None, limit=None, target=None, soft_budget=None):
     plan, issues, warnings = parse_delivery(text, limit, target, soft_budget)
     if total is not None:
@@ -546,6 +581,7 @@ def check_delivery(text, total=None, limit=None, target=None, soft_budget=None):
     result['total'] = plan['shots'][-1]['end']
     result['warnings'] += check_pacing(text, result['total'])
     result['warnings'] += check_clarify(text)
+    result['warnings'] += check_delivery_gates(text)
     result['prompt_chars'] = {s['id']: s['chars'] for s in plan['shots'] if 'chars' in s}
     result['framework_missing'] = {s['id']: s['framework_missing'] for s in plan['shots'] if 'framework_missing' in s}
     result['limit'] = limit
