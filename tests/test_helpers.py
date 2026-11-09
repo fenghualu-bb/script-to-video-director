@@ -372,22 +372,22 @@ class HelperTests(unittest.TestCase):
         _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：电商带货　时长：6秒', ''] + body), '--target', '0')
         self.assertNotIn('refs_over_budget', {x['code'] for x in result['warnings']})
 
-    def test_ad_budget_is_12_images_and_product_mention_is_not_an_ad(self):
-        refs = ' '.join(f'@Image {i} 职责{i}。' for i in range(1, 14))
-        body = ['### S01｜0–6秒｜x', '```text', refs, '▶ 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
-        for kind in ('电商带货', '叙事短片'):
-            _, result = self.run_delivery('\n'.join(['## 制作简报', f'类型：{kind}　时长：6秒', ''] + body), '--target', '0')
-            self.assertNotIn('refs_over_platform_cap', {x['code'] for x in result['warnings']})
-            over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
-            self.assertEqual(over[0]['budget'], 12 if kind == '电商带货' else 4)
-        twelve = [b.replace(' @Image 13 职责13。', '') for b in body]
-        _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：品牌广告　时长：6秒', ''] + twelve), '--target', '0')
-        codes = {x['code'] for x in result['warnings']}
-        self.assertNotIn('refs_over_platform_cap', codes)
+    def test_ad_budget_is_30_images_and_product_mention_is_not_an_ad(self):
+        def run(n, kind):
+            refs = ' '.join(f'@Image {i} 职责{i}。' for i in range(1, n + 1))
+            body = ['## 制作简报', f'类型：{kind}　时长：6秒', '', '### S01｜0–6秒｜x', '```text', refs,
+                    '▶ 0-6秒 · 静', '她站在左侧。镜头缓慢推进。', '```']
+            _, result = self.run_delivery('\n'.join(body), '--target', '0')
+            return {x['code']: x for x in result['warnings']}
+        codes = run(30, '电商带货')
         self.assertNotIn('refs_over_budget', codes)
-        _, result = self.run_delivery('\n'.join(['## 制作简报', '类型：叙事短片，含产品露出　时长：6秒', ''] + twelve), '--target', '0')
-        over = [x for x in result['warnings'] if x['code'] == 'refs_over_budget']
-        self.assertEqual(over[0]['budget'], 4)
+        self.assertNotIn('refs_over_platform_cap', codes)
+        codes = run(31, '品牌广告')
+        self.assertEqual((codes['refs_over_budget']['budget'], codes['refs_over_platform_cap']['cap']), (30, 30))
+        codes = run(13, '叙事短片')
+        self.assertEqual(codes['refs_over_budget']['budget'], 4)
+        self.assertNotIn('refs_over_platform_cap', codes)
+        self.assertEqual(run(13, '叙事短片，含产品露出')['refs_over_budget']['budget'], 4)
 
     def test_platform_cap_is_30_images_10_videos_10_audio_counted_per_type(self):
         def run(images, videos, audio, kind='电商带货'):

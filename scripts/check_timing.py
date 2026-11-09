@@ -117,9 +117,10 @@ MEDIA_KIND = {'video': re.compile(r'@(?:video|视频)\d+$'), 'audio': re.compile
 # The earlier "12 in total" (H004, 2.12.0-2.14.0) came from the 即梦 Seedance 2.0 manual and is superseded.
 # Named labels (@小美) and {{Mixed N}} count as images.
 PLATFORM_REF_CAPS = {'image': 30, 'video': 10, 'audio': 10}
-# Product ads lock a product from several views and states (F012 used 10-21). The quality budget is 12 because
-# the user decided on 2026-11-04 that every type may go up to 12; it is a separate check from the platform cap.
-REF_BUDGET_AD = 12
+# Product ads lock a product from several views and states (F012 used 10-21). The user raised the ad image budget
+# to 30 on 2026-11-09, equal to the platform image cap (it was 12 from 2.12.0, when 12 was thought to be the cap).
+# It stays a separate check from the platform cap, so an ad over 30 images gets both warnings.
+REF_BUDGET_AD = 30
 # Only the type field of 制作简报 decides ad mode, and only its first listed type:
 # "类型：电商带货" is an ad, "类型：叙事短片，含产品露出" is not.
 TYPE_FIELD = re.compile(r'^[ \t]*类型[：:][ \t]*([^\s　|｜]+)', re.M)
