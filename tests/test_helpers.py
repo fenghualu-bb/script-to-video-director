@@ -285,6 +285,19 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(code, 0, result)
         self.assertEqual(result['prompt_chars'], {'S01': len(body)})
 
+    def test_prompt_over_soft_budget_is_a_warning(self):
+        body = '▶ 0-6秒 · 静\n' + '她站在门口看向窗外。' * 40
+        text = '\n'.join(['### S01｜0–6秒｜x', '```text', body, '```'])
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '50', '--target', '0')
+        self.assertEqual(code, 0, result)
+        soft = [x for x in result['warnings'] if x['code'] == 'prompt_over_soft_budget']
+        self.assertEqual(len(soft), 1)
+        self.assertEqual(soft[0]['soft_budget'], 50)
+        self.assertGreater(soft[0]['han'], 50)
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '0', '--target', '0')
+        self.assertEqual(code, 0, result)
+        self.assertNotIn('prompt_over_soft_budget', {x['code'] for x in result['warnings']})
+
     def test_negated_time_jump_is_not_flagged(self):
         text = '\n'.join(['### S01｜0–6秒｜x', '```text', '▶ 0-6秒 · 静', '她站着。不加“多年以后”字幕、闪回或回忆中的画面。', '```'])
         code, result = self.run_delivery(text)

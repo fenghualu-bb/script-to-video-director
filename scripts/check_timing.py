@@ -170,6 +170,8 @@ def is_ad(text):
     return bool(AD_TERMS.search(first))
 DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
 LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
+SOFT_BUDGET_ROW = re.compile(r'^\|\s*提示词软字数建议\s*\|\s*核心正文约\s*(\d+)', re.M)
+CJK = re.compile(r'[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]')
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
 CLAUSE_SPLIT = re.compile(r'[。；;！!？?\n]')
 BRACE_SPEECH = re.compile(r'[{｛]([^{}｛｝\n]*[。！？][^{}｛｝\n]*)[}｝]')
@@ -416,10 +418,25 @@ def default_limit():
     return int(m.group(1)) if m else None
 
 
-def parse_delivery(text, limit=None, target=None):
+def default_soft_budget():
+    """Soft Chinese-character budget from defaults.md (official suggestion), or None."""
+    try:
+        m = SOFT_BUDGET_ROW.search(DEFAULTS.read_text(encoding='utf-8'))
+    except OSError:
+        return None
+    return int(m.group(1)) if m else None
+
+
+def cjk_chars(text):
+    """Count CJK ideographs (approx. 汉字) for the official soft budget."""
+    return len(CJK.findall(text))
+
+
+def parse_delivery(text, limit=None, target=None, soft_budget=None):
     """Turn a delivery document into a timing plan plus structural issues and warnings.
 
     limit caps the characters of each prompt block (everything inside the fence, newlines included).
+    soft_budget warns when CJK ideograph count in the block exceeds the official soft suggestion.
     """
     shots, issues, warnings, seen = [], [], [], set()
     asset_issues, products = check_assets(text)
@@ -438,6 +455,11 @@ def parse_delivery(text, limit=None, target=None):
             shot['chars'] = len(body.rstrip('\n'))
             if limit and shot['chars'] > limit:
                 issues.append({'shot': identity, 'code': 'prompt_over_limit', 'chars': shot['chars'], 'limit': limit})
+            if soft_budget:
+                han = cjk_chars(body)
+                if han > soft_budget:
+                    warnings.append({'shot': identity, 'code': 'prompt_over_soft_budget',
+                                     'han': han, 'soft_budget': soft_budget})
             if target:
                 want = min(round(target * (end - start)), limit or 10 ** 9)
                 if shot['chars'] < want:
@@ -513,8 +535,8 @@ def check_clarify(text):
     return []
 
 
-def check_delivery(text, total=None, limit=None, target=None):
-    plan, issues, warnings = parse_delivery(text, limit, target)
+def check_delivery(text, total=None, limit=None, target=None, soft_budget=None):
+    plan, issues, warnings = parse_delivery(text, limit, target, soft_budget)
     if total is not None:
         plan['total_duration'] = total
     result = check(plan)
@@ -528,6 +550,7 @@ def check_delivery(text, total=None, limit=None, target=None):
     result['framework_missing'] = {s['id']: s['framework_missing'] for s in plan['shots'] if 'framework_missing' in s}
     result['limit'] = limit
     result['target_per_second'] = target
+    result['soft_budget'] = soft_budget
     return result
 
 
@@ -539,12 +562,14 @@ def main():
     parser.add_argument('--total', type=float, help='expected total seconds (delivery mode)')
     parser.add_argument('--limit', type=int, help='max characters per prompt block; default from defaults.md, 0 turns it off')
     parser.add_argument('--target', type=int, help='characters per second a detailed prompt should reach; default from defaults.md, 0 turns it off')
+    parser.add_argument('--soft-budget', type=int, help='soft CJK-char budget per prompt; default from defaults.md, 0 turns it off')
     args = parser.parse_args()
     try:
         if args.delivery:
             limit = default_limit() if args.limit is None else (args.limit or None)
             target = default_target() if args.target is None else (args.target or None)
-            result = check_delivery(args.delivery.read_text(encoding='utf-8-sig'), args.total, limit, target)
+            soft = default_soft_budget() if args.soft_budget is None else (args.soft_budget or None)
+            result = check_delivery(args.delivery.read_text(encoding='utf-8-sig'), args.total, limit, target, soft)
         else:
             result = check(json.loads(args.plan.read_text(encoding='utf-8-sig')))
         print(json.dumps(result, ensure_ascii=True))
