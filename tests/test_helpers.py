@@ -313,7 +313,7 @@ class HelperTests(unittest.TestCase):
 
     def test_soft_budget_exempt_marker(self):
         body = '▶ 0-6秒 · 静\n' + '她站在门口看向窗外。' * 40
-        text = '\n'.join(['软字数豁免：金标准 exemplar', '### S01｜0–6秒｜x', '```text', body, '```'])
+        text = '\n'.join(['### S01｜0–6秒｜x', '软字数豁免：金标准 exemplar', '```text', body, '```'])
         code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '50', '--target', '0')
         self.assertEqual(code, 0, result)
         self.assertNotIn('prompt_over_soft_budget', {x['code'] for x in result['warnings']})
@@ -364,9 +364,35 @@ class HelperTests(unittest.TestCase):
 
     def test_soft_exempt_requires_reason(self):
         body = '▶ 0-6秒 · 静\n' + '她站在门口看向窗外。' * 40
-        text = '\n'.join(['软字数豁免', '### S01｜0–6秒｜x', '```text', body, '```'])
+        # Keyword alone, or colon with no non-empty reason, must still warn
+        # even when the marker sits in the shot section.
+        for marker in ('金标准 exemplar', '软字数豁免', '软字数豁免：', '软字数豁免：   ', 'exemplar 豁免'):
+            text = '\n'.join(['### S01｜0–6秒｜x', marker, '```text', body, '```'])
+            code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '50', '--target', '0')
+            self.assertEqual(code, 0, result)
+            self.assertIn('prompt_over_soft_budget', {x['code'] for x in result['warnings']}, marker)
+
+    def test_soft_exempt_is_per_shot(self):
+        body = '▶ 0-6秒 · 静\n' + '她站在门口看向窗外。' * 40
+        # A has a reason and is exempt; B has none and must still warn.
+        text = '\n'.join([
+            '### S01｜0–6秒｜a', '软字数豁免：金标准 exemplar', '```text', body, '```',
+            '### S02｜6–12秒｜b', '```text', body, '```',
+        ])
         code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '50', '--target', '0')
-        self.assertIn('prompt_over_soft_budget', {x['code'] for x in result['warnings']})
+        self.assertEqual(code, 0, result)
+        soft = [x for x in result['warnings'] if x['code'] == 'prompt_over_soft_budget']
+        self.assertEqual({x['shot'] for x in soft}, {'S02'})
+        # A marker anywhere else in the document (brief, another section) does not
+        # exempt every shot.
+        text = '\n'.join([
+            '软字数豁免：金标准 exemplar',
+            '### S01｜0–6秒｜a', '```text', body, '```',
+            '### S02｜6–12秒｜b', '金标准 exemplar', '```text', body, '```',
+        ])
+        code, result = self.run_delivery(text, '--limit', '0', '--soft-budget', '50', '--target', '0')
+        soft = [x for x in result['warnings'] if x['code'] == 'prompt_over_soft_budget']
+        self.assertEqual({x['shot'] for x in soft}, {'S01', 'S02'})
 
     def test_soft_budget_row_reads_full_fence_wording(self):
         from scripts import check_timing as ct

@@ -172,7 +172,7 @@ def is_ad(text):
 DEFAULTS = Path(__file__).resolve().parents[1] / 'defaults.md'
 LIMIT_ROW = re.compile(r'^\|\s*提示词字数上限\s*\|\s*(\d+)', re.M)
 SOFT_BUDGET_ROW = re.compile(r'^\|\s*提示词软字数建议\s*\|\s*代码块全文约\s*(\d+)', re.M)
-SOFT_EXEMPT = re.compile(r'软字数豁免[：:]\s*\S+|金标准\s*exemplar|exemplar\s*豁免[：:]\s*\S*', re.I)
+SOFT_EXEMPT = re.compile(r'(?:软字数豁免|exemplar[^\S\r\n]*豁免|金标准[^\S\r\n]*exemplar)[^\S\r\n]*[：:][^\S\r\n]*\S+', re.I)
 CJK = re.compile(r'[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]')
 NEGATION = re.compile(r'不|无|禁止|避免|没有|勿')
 CLAUSE_SPLIT = re.compile(r'[。；;！!？?\n]')
@@ -460,7 +460,11 @@ def parse_delivery(text, limit=None, target=None, soft_budget=None):
             if soft_budget:
                 han = cjk_chars(body)
                 # Soft budget = CJK count of the whole fence body (submitted to the model).
-                exempt = SOFT_EXEMPT.search(text) or SOFT_EXEMPT.search(body)
+                # 2.15.3: exemption is per shot. Only keyword + colon + non-empty
+                # reason in this shot's section (heading through next heading) counts;
+                # a bare「金标准 exemplar」or one hit elsewhere in the document does not.
+                section = text[m.start():following.start() if following else len(text)]
+                exempt = bool(SOFT_EXEMPT.search(section))
                 if han > soft_budget and not exempt:
                     warnings.append({'shot': identity, 'code': 'prompt_over_soft_budget',
                                      'han': han, 'soft_budget': soft_budget})

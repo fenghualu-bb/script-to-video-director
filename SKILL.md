@@ -2,7 +2,7 @@
 name: script-to-video-director
 description: Use when the user gives a 剧本/脚本/场景片段/梗概/广告创意/产品资料 and wants 人物调度 plus AI 视频提示词 in one pass, including 品牌广告/TVC、电商带货/信息流、产品展示/主图视频 (blocking, shot list, 镜头脚本, video prompts for Seedance/可灵/Veo or model-agnostic), mentions “我的导演 Skill”, sends a generated video or 成片反馈 to review, or feeds 提示词截图/拉片 or sets a default model to update the personal directing method. Not for 单纯润色剧本、生成媒体或剪辑. Inside an existing short-drama project pipeline, use short-drama-storyboard for its 分镜/关键帧 stage and short-drama-video-prompts for converting existing storyboards; for Seedance-only prompt rewriting or diagnosis without script blocking, use seedance-2-5-video-director.
 metadata:
-  version: "2.15.2"
+  version: "2.15.3"
 ---
 
 # 剧本调度与提示词导演
@@ -63,7 +63,7 @@ metadata:
 - 原稿文字逐条对照保留；原稿错误列入“原稿修正”。
 - 每次生成都在元素预算内；超出的已拆分，或在“暂定”里写明理由。
 - `python scripts/check_timing.py --delivery 交付稿.md` 通过，警告逐条看；每个警告的含义见[工具](references/tooling.md)。
-- **交付一致性**（2.15.1，hypothesis）：按交付模板清单勾选（工具项+人工项）；不过关整份标「未达标」。
+- **交付一致性**（2.15.3，hypothesis）：按交付模板清单勾选（工具项+人工项）；不过关整份标「未达标」。
 - 对照项目红线；验收清单在提示词代码块外；可行性评估已填。
 - 素材和模型状态真实，生成方式没定时标“待定”。方法编号和分析留在提示词正文之外。
 - 按[默认设置](defaults.md)的交付格式出 Word：`python scripts/md_to_docx.py 交付稿.md`，交给用户 .docx。
